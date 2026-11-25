@@ -1,9 +1,5 @@
-import { v4 as uuidv4 } from 'uuid';
-
-const RACE_DURATIONS = Object.freeze({
-    SHORT_RACE_MS: 60000,
-    LONG_RACE_MS: 600000
-})
+import { v4 as uuidv4 } from 'uuid'
+const config = require('../config')
 
 const RACE_STATUS = Object.freeze({
     NOT_STARTED: "not started", // Race announced
@@ -105,13 +101,12 @@ class Race {
         return this.drivers.delete(carNumber)
     }
 
-    startRace(durationMs) {
+    startRace() {
         if (this.raceStatus !== RACE_STATUS.NOT_STARTED) throw new Error("Race can only be started once.")
         if (this.drivers.size === 0) throw new Error("Race should have from 1 up to 8 drivers.")
-        if (durationMs !== 60000 || durationMs !== 60000) throw new Error("Duration must be a 1 or 10 min.")
 
         this.raceStatus = RACE_STATUS.RUNNING
-        this.endsAt = Date.now() + durationMs
+        this.endsAt = Date.now() + config.RACE_DURATION
     }
 
     registerFinishLineCrossing(carNumber, crossedAt = Date.now()) {
