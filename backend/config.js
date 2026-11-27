@@ -6,7 +6,7 @@ const PORT = process.env.PORT
 const RECEPTIONIST_KEY = process.env.RECEPTIONIST_KEY
 const OBSERVER_KEY = process.env.OBSERVER_KEY
 const SAFETY_KEY = process.env.SAFETY_KEY
-const RACE_DURATION = 0
+let RACE_DURATION = 0
 
 
 function checkAccessKeys() {
@@ -15,8 +15,10 @@ function checkAccessKeys() {
 
   if (missing.length > 0) {
     console.error(`Missing access key: ${missing.join(', ')}\n`)
-    process.exit(1)
+    return false
   }
+
+  return true
 }
 
 function duration() {
