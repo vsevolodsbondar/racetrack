@@ -14,9 +14,9 @@ authHandler.post('/', (request, response) => {
     try{
         if (!validateKeys(accessKey,accessRoute)) {
             response.status(401).json({})
+        } else {
+            response.status(202).json({})
         }
-
-        response.status(202).json({})
     } catch (error) {
         response.status(500).json({error: 'Server error.'})
     }
