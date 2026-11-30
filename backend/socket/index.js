@@ -5,6 +5,8 @@ const { initRaceFlagsSocket } = require('./raceFlagsSocket')
 const { initLapLineTrackerSocket } = require('./lapLineTrackerSocket')
 const { initLeaderBoardSocket } = require('./leaderBoardSocket')
 const { initNextRaceSocket } = require('./nextRaceSocket')
+const { isRunning, getRemaining, stopTimer, startTimer } = require('../service/countdownTimer')
+const { raceState } = require('../structs/raceState')
 
 function initSocket(server, app) {
     const io = new Server(server)
@@ -13,9 +15,24 @@ function initSocket(server, app) {
         app.set('io', io)
     }
 
-    io.on('connection', (socket) => {
-        console.log('Client connected:', socket.id)
+    // CYCLE FOR TIMER
+    setInterval(() => {
+        if (!isRunning()) return
 
+        const remaining = getRemaining()
+        io.to('race-countdown').emit('countdown:tick', remaining)
+
+        if (remaining === 0) {
+          stopTimer()
+          raceState.endRace() //timer expired -> end the race :)
+        }
+    }, 100)
+
+    io.on('connection', (socket) => {
+      console.log('Client connected:', socket.id)
+      //TO TEST THE TIMER INSERT TO CONSOLE: socket.emit('countdown:test_start')
+      socket.on('countdown:test_start', () => startTimer(60 * 1000))
+      //==================================================================
         socket.on('join_room', (room) => {
             socket.join(room)
         })
