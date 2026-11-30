@@ -1,19 +1,12 @@
-let endTime = null
-
-function startTimer(ms) {
-  endTime = Date.now() + ms
-}
-
-function stopTimer() {
-  endTime = null
-}
+const { raceState, RACE_STATUS } = require('../structs/raceState')
 
 function isRunning() {
-  return endTime !== null
+  const race = raceState.currentRace
+  return race != null && race.raceStatus === RACE_STATUS.RUNNING
 }
 
 function getRemaining() {
-  return Math.max(0, endTime - Date.now())
+  return Math.max(0, raceState.currentRace.endsAt - Date.now())
 }
 
-module.exports = { startTimer, stopTimer, isRunning, getRemaining }
+module.exports = { isRunning, getRemaining }
