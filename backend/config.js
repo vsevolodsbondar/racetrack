@@ -21,9 +21,9 @@ function checkAccessKeys() {
 function duration() {
   const isDev = process.argv.includes('--dev')
   if (isDev) {
-    console.log("10 MIN race")
+    return 600000
   } else {
-    console.log("1min race")
+    return 60000
   }
 }
 
