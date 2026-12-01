@@ -25,7 +25,7 @@ function initSocket(server, app) {
 
             if (remaining === 0) {
                 raceState.initiateRaceEnd()   // RUNNING -> FINISHING, ticks stop by themselves
-                // REMEMBER TO SET FLAG TO FINISH
+                // REMEMBER TO SET RACE FLAG TO FINISH
             }
         } catch (error) {
             console.error('Timer error:', error.message)

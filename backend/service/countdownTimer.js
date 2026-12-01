@@ -2,7 +2,10 @@ const { raceState, RACE_STATUS } = require('../structs/raceState')
 
 function isRunning() {
   const race = raceState.currentRace
-  return race != null && race.raceStatus === RACE_STATUS.RUNNING
+  if (race != null && race.raceStatus === RACE_STATUS.RUNNING){
+    return true
+  }
+  return false
 }
 
 function getRemaining() {
