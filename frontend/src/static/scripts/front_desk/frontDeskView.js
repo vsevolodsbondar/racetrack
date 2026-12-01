@@ -83,12 +83,13 @@ export function createDriverDeletionForm(socket) {
 export function createInfoWindow() {
     const infoWindow = document.createElement("div")
     infoWindow.classList.add("info-window")
+
     document.body.append(infoWindow)
 
     return infoWindow
 }
 
-export function renderInfo(infoWindow, { hasRace, drivers }) {
+export function renderInfo(infoWindow, { hasRace, raceNumber, drivers }, socket) {
     infoWindow.replaceChildren()
 
     if (!hasRace) {
@@ -96,7 +97,7 @@ export function renderInfo(infoWindow, { hasRace, drivers }) {
     }
 
     const title = document.createElement("h3")
-    title.textContent = "Current race"
+    title.textContent = `Race #${raceNumber}`
     infoWindow.append(title)
 
     if (drivers.length === 0) {
@@ -111,6 +112,14 @@ export function renderInfo(infoWindow, { hasRace, drivers }) {
         li.textContent = `Car ${d.carNumber}: ${d.driverName}`
         list.append(li)
     }
+
+    const registerRaceButton = document.createElement("button")
+    registerRaceButton.textContent = "Register race"
+    infoWindow.append(registerRaceButton)
+
+    registerRaceButton.addEventListener('click', () => {
+        socket.emit('front_desk:register_race_pressed')
+    })
 
     infoWindow.append(list)
 }

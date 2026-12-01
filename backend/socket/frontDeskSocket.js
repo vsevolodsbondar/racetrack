@@ -2,6 +2,7 @@ const {
   registerDriver,
   deleteDriver,
   registerNewRace,
+  registerCurrentRace,
   getCurrentRaceInfo
 } = require('../service/frontDesk')
 
@@ -12,7 +13,12 @@ function initFrontDeskSocket(io, socket, app) {
   socket.emit('current_race:updated', getCurrentRaceInfo())
 
   socket.on('front_desk:new_race_pressed', () => {
-    console.log(registerNewRace())
+    registerNewRace()
+    broadcastInfo()
+  })
+
+  socket.on('front_desk:register_race_pressed', () => {
+    registerCurrentRace()
     broadcastInfo()
   })
 

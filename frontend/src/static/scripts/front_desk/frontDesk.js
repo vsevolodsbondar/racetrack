@@ -19,7 +19,7 @@ async function enterDesk() {
     })
 
     socket.on('current_race:updated', (data) => {
-      renderInfo(infoWindow, data)
+      renderInfo(infoWindow, data, socket)
       renderDriverForms(socket, data.hasRace)
     })
 

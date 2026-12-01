@@ -8,7 +8,6 @@ function registerDriver(carNumber, driverName) {
 
   console.log('NO CURRENT RACE')
   return('NO CURRENT RACE')
-
 }
 
 function deleteDriver(carNumber) {
@@ -22,15 +21,14 @@ function deleteDriver(carNumber) {
 
 }
 
+function registerCurrentRace() {
+  return raceState.registerRace() 
+}
 
 function registerNewRace() {
-  if (raceState.currentRace == null) {
-    raceState.initiateNewRace()
-    return `new race initialised`
-  }
+  const race = raceState.initiateNewRace()
 
-  return('Error: Current race is still in process')
-
+  return race
 }
 
 function getCurrentRaceInfo() {
@@ -39,10 +37,11 @@ function getCurrentRaceInfo() {
 
   return {
     hasRace: true,
+    raceNumber: race.raceNumber,
     drivers: [...race.drivers.values()]
       .sort((a, b) => a.carNumber - b.carNumber)
       .map((d) => ({ carNumber: d.carNumber, driverName: d.driverName }))
   }
 }
 
-module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentRaceInfo}
+module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentRaceInfo, registerCurrentRace}
