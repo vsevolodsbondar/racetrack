@@ -21,14 +21,25 @@ const RACE_FLAG_STATE = Object.freeze({
 
 class RaceState {
     passedRaces = [] // array of RaceSession obj
+    raceQueue = []
     currentRace = null // curr Race obj
 
     initiateNewRace() {
-        if (this.currentRace) throw new Error("The current race must be ended first.")
-
-        this.currentRace = new Race()
+        if (!this.currentRace) {
+            this.currentRace = new Race(passedRaces.length()+ raceQueue.length() + 2)
+        } else {
+            this.raceQueue.push(new Race(passedRaces.length()+ raceQueue.length() + 3))
+        }
     }
 
+    startCurrentRace() {
+        if (!this.currentRace) {
+            throw new Error("No current race.")
+        }
+
+        this.currentRace.startRace()
+    }
+    
     initiateRaceEnd() {
         if (!this.currentRace) throw new Error("No active race.")
 
@@ -39,6 +50,7 @@ class RaceState {
         this.currentRace.changeRaceStatus(RACE_STATUS.FINISHING)
     }
 
+    // finnishing current race and starting next one 
     endRace() {
         if (!this.currentRace) throw new Error("No Race or Race has ended.")
 
@@ -46,35 +58,63 @@ class RaceState {
 
         for (const driver of this.currentRace.drivers.values()) {
             // if driver never crossed starting line 
-            if (driver.currentLap === null) {
-                driver.finishedAt = "NOT STARTED."
-            }
-
-            if (driver.finishedAt === null) {
-                allDriversFinnished = false
+            if (driver.currentLap !== null || driver.finishedAt === null) {
                 return false
             }
         }
-        
+
+        // all drivers have finished or never started
+        this.currentRace.changeRaceStatus(RACE_STATUS.ENDED)
+
         this.passedRaces.push(this.currentRace)
+
         this.currentRace = null
+
+        this.startNextRace()
 
         return true
     }
 
-    forceRaceEnd() {
+    // taking the first race from the queue and making it current
+    startNextRace() {
+        this.currentRace = this.raceQueue.shift() ?? null
+
+        // automatically staring if the next race has drivers
+        if (this.currentRace && this.currentRace.drivers.size > 0) {
+            this.currentRace.startRace()
+        }
+
+        return this.currentRace
+    }
+
+    endNotStartedRace() {
+        if (!this.currentRace) {
+            return false
+        }
+
+
+        if (this.currentRace.raceStatus != RACE_STATUS.NOT_STARTED) {
+            return false
+        }
+
         this.currentRace = null
+
+        this.startNextRace()
+
+        return true
     }
 }
 
 class Race {
+    raceNumber
     raceId // uuid
     raceStatus // RaceStatus "enum"
     raceFlag // RaceFlagSate "enum"
     endsAt // server time (ms) when the timer ends
     drivers
 
-    constructor() {
+    constructor(raceNumber) {
+        this.raceNumber = raceNumber
         this.raceId = uuidv4()
         this.drivers = new Map()
         this.raceStatus = RACE_STATUS.NOT_STARTED
@@ -105,10 +145,9 @@ class Race {
         return this.drivers.delete(carNumber)
     }
 
-    startRace(durationMs) {
+    startRace() {
         if (this.raceStatus !== RACE_STATUS.NOT_STARTED) throw new Error("Race can only be started once.")
         if (this.drivers.size === 0) throw new Error("Race should have from 1 up to 8 drivers.")
-        if (durationMs !== 60000 || durationMs !== 60000) throw new Error("Duration must be a 1 or 10 min.")
 
         this.raceStatus = RACE_STATUS.RUNNING
         this.endsAt = Date.now() + durationMs
