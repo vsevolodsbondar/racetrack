@@ -345,7 +345,6 @@ module.exports = {
     Race,
     Driver,
     Lap,
-    RACE_DURATIONS,
     RACE_STATUS,
     RACE_FLAG_STATE
 }
