@@ -31,17 +31,20 @@ function registerNewRace() {
   return race
 }
 
-function getCurrentRaceInfo() {
-  const race = raceState.currentRace
-  if (race == null) return { hasRace: false, drivers: [] }
-
-  return {
-    hasRace: true,
-    raceNumber: race.raceNumber,
-    drivers: [...race.drivers.values()]
+function getCurrentInfo() {
+  const currRaceInfo = raceState.currentRace ? {
+    raceNumber: raceState.currentRace.raceNumber,
+    drivers: [...raceState.currentRace.drivers.values()]
       .sort((a, b) => a.carNumber - b.carNumber)
       .map((d) => ({ carNumber: d.carNumber, driverName: d.driverName }))
+  } : null
+
+  return {
+    scheduledRaces: {
+      raceQueue: raceState.raceQueue
+    },
+    currRaceInfo
   }
 }
 
-module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentRaceInfo, registerCurrentRace}
+module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentInfo, registerCurrentRace}

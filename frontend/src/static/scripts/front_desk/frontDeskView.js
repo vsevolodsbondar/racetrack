@@ -89,25 +89,26 @@ export function createInfoWindow() {
     return infoWindow
 }
 
-export function renderInfo(infoWindow, { hasRace, raceNumber, drivers }, socket) {
+export function renderInfo(infoWindow, currRaceInfo, socket) {
     infoWindow.replaceChildren()
 
-    if (!hasRace) {
+    if (!currRaceInfo) {
+        console.log("!currRaceInfo")
         return
     }
 
     const title = document.createElement("h3")
-    title.textContent = `Race #${raceNumber}`
+    title.textContent = `Race #${currRaceInfo.raceNumber}`
     infoWindow.append(title)
 
-    if (drivers.length === 0) {
+    if (currRaceInfo.drivers.length === 0) {
         infoWindow.append("No drivers yet")
         return
     }
 
     const list = document.createElement("ul")
 
-    for (const d of drivers) {
+    for (const d of currRaceInfo.drivers) {
         const li = document.createElement("li")
         li.textContent = `Car ${d.carNumber}: ${d.driverName}`
         list.append(li)
@@ -124,11 +125,11 @@ export function renderInfo(infoWindow, { hasRace, raceNumber, drivers }, socket)
     infoWindow.append(list)
 }
 
-export function renderDriverForms(socket, hasRace) {
+export function renderDriverForms(socket, currRaceInfo) {
     let regForm = document.querySelector(".driverAddingForm")
     let removeForm = document.querySelector(".driverRemovingForm")
 
-    if (hasRace) {
+    if (currRaceInfo) {
         if (!regForm) {
             createDriverRegistrationForm(socket)
         }

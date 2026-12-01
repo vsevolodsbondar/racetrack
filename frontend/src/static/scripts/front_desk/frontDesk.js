@@ -19,8 +19,9 @@ async function enterDesk() {
     })
 
     socket.on('current_race:updated', (data) => {
-      renderInfo(infoWindow, data, socket)
-      renderDriverForms(socket, data.hasRace)
+      console.log("data after button", data)
+      renderInfo(infoWindow, data.currRaceInfo, socket)
+      renderDriverForms(socket, data.currRaceInfo)
     })
 
     createRaceSessionsView()
