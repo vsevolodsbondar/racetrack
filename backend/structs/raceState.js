@@ -93,6 +93,25 @@ class RaceState {
         return this.currentRace
     }
 
+    cancelRace(raceId) {
+        if (this.currentRace?.raceId === raceId) {
+            return this.endNotStartedRace()
+        }
+
+        const raceIdx = this.raceQueue.findIndex(
+            race => race.raceId === raceId
+        ) 
+
+        if (raceIdx === -1) return false
+        const race = this.raceQueue[raceIdx]
+
+        race.changeRaceStatus(RACE_STATUS.CANCELLED)
+        this.raceQueue.splice(raceIdx, 1)
+        this.passedRaces.push(race)
+
+        return true
+    }
+
     endNotStartedRace() {
         if (!this.currentRace) {
             return false
@@ -110,6 +129,30 @@ class RaceState {
         this.startNextRace()
 
         return true
+    }
+
+    getRaceById(raceId) {
+        if (this.currentRace?.raceId === raceId) {
+            return this.currentRace
+        }
+
+        return this.raceQueue.find(race => race.raceId === raceId) ?? null
+    }
+
+    addDriverToRace(raceId, carNumber, driverName) {
+        const race = this.getRaceById(raceId)
+
+        if (!race) return false
+
+        return race.addDriverToRace(carNumber, driverName)
+    }
+
+    removeDriverFromRace(raceId, carNumber) {
+        const race = this.getRaceById(raceId)
+
+        if (!race) return false
+
+        return race.removeDriverFromRace(carNumber)
     }
 }
 
@@ -189,11 +232,14 @@ class Race {
 
     changeRaceStatus(newStatus) {
         const allowedTransitions = {
-            [RACE_STATUS.NOT_STARTED]: [RACE_STATUS.RUNNING],
-            [RACE_STATUS.NOT_STARTED]: [RACE_STATUS.CANCELLED],
+            [RACE_STATUS.NOT_STARTED]: [
+                RACE_STATUS.RUNNING,
+                RACE_STATUS.CANCELLED
+            ],
             [RACE_STATUS.RUNNING]: [RACE_STATUS.FINISHING],
             [RACE_STATUS.FINISHING]: [RACE_STATUS.ENDED],
             [RACE_STATUS.ENDED]: [],
+            [RACE_STATUS.CANCELLED]: [],
         }
 
         const allowed = allowedTransitions[this.raceStatus]
