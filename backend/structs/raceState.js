@@ -1,6 +1,5 @@
 const config = require('../config')
 const { v4: uuidv4 } = require('uuid')
-const config = require('../config')
 
 const RACE_STATUS = Object.freeze({
     NOT_STARTED: "not started", // Race announced
@@ -346,7 +345,6 @@ module.exports = {
     Race,
     Driver,
     Lap,
-    RACE_DURATIONS,
     RACE_STATUS,
     RACE_FLAG_STATE
 }
