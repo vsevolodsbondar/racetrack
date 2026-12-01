@@ -335,3 +335,17 @@ class Lap {
         this.durationMs = crossedAt - this.startedAt
     }
 }
+
+
+const raceState = new RaceState()
+
+module.exports = {
+    raceState,
+    RaceState,
+    Race,
+    Driver,
+    Lap,
+    RACE_DURATIONS,
+    RACE_STATUS,
+    RACE_FLAG_STATE
+}
