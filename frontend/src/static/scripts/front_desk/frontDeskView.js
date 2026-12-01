@@ -5,13 +5,16 @@ export function createRaceSessionsView() {
 
     document.body.append(raceSessionsDiv)
 
-    const deskList = document.createElement("ul")
-    raceSessionsDiv.append(deskList)
+    const raceSessionManaging = document.createElement("div")
+    raceSessionManaging.classList.add("raceSessionManaging")
+    raceSessionsDiv.append(raceSessionManaging)
 
     return raceSessionsDiv
 }
 
 export function createNewRaceButton(socket) {
+    const raceSessionView = document.querySelector(".front-desk")
+
     const button = document.createElement("button")
     button.textContent = "Create New Race"
 
@@ -19,11 +22,14 @@ export function createNewRaceButton(socket) {
         socket.emit('front_desk:new_race_pressed')
     })
 
-    document.body.append(button)
+    raceSessionView.append(button)
 }
 
 export function createDriverRegistrationForm(socket) {
+    const raceSessionView = document.querySelector(".front-desk")
+
     const regForm = document.createElement("div")
+    regForm.classList.add("driverAddingForm")
 
     const nameInput = document.createElement("input")
     nameInput.placeholder = "Driver name"
@@ -46,11 +52,14 @@ export function createDriverRegistrationForm(socket) {
     })
 
     regForm.append(nameInput, carInput, regDriver)
-    document.body.append(regForm)
+    raceSessionView.append(regForm)
 }
 
 export function createDriverDeletionForm(socket) {
+    const raceSessionView = document.querySelector(".front-desk")
+
     const removeForm = document.createElement("div")
+    removeForm.classList.add("driverRemovingForm")
 
     const removeCarInput = document.createElement("input")
     removeCarInput.type = "text"
@@ -68,7 +77,7 @@ export function createDriverDeletionForm(socket) {
     })
 
     removeForm.append(removeCarInput, removeDriver)
-    document.body.append(removeForm)
+    raceSessionView.append(removeForm)
 }
 
 export function createInfoWindow() {
@@ -82,14 +91,13 @@ export function createInfoWindow() {
 export function renderInfo(infoWindow, { hasRace, drivers }) {
     infoWindow.replaceChildren()
 
+    if (!hasRace) {
+        return
+    }
+
     const title = document.createElement("h3")
     title.textContent = "Current race"
     infoWindow.append(title)
-
-    if (!hasRace) {
-        infoWindow.append("No current race")
-        return
-    }
 
     if (drivers.length === 0) {
         infoWindow.append("No drivers yet")
@@ -107,17 +115,20 @@ export function renderInfo(infoWindow, { hasRace, drivers }) {
     infoWindow.append(list)
 }
 
-export function addDriverView(socket) {
-    const deskList = document.createElement("ul")
-    const raceSessionsDiv = document.querySelector("#raceSessionsDiv")
-    raceSessionsDiv.append(deskList)
+export function renderDriverForms(socket, hasRace) {
+    let regForm = document.querySelector(".driverAddingForm")
+    let removeForm = document.querySelector(".driverRemovingForm")
 
-    const reg = document.createElement("div")
-    reg.textContent = "Register User"
+    if (hasRace) {
+        if (!regForm) {
+            createDriverRegistrationForm(socket)
+        }
 
-    reg.addEventListener('click', () => {
-        socket.emit('registration_pressed')
-    })
-
-    document.body.append(reg)
+        if (!removeForm) {
+            createDriverDeletionForm(socket)
+        }
+    } else {
+        regForm?.remove()
+        removeForm?.remove()
+    }
 }
