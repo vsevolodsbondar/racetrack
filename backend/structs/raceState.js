@@ -22,14 +22,27 @@ const RACE_FLAG_STATE = Object.freeze({
 
 class RaceState {
     passedRaces = [] // array of RaceSession obj
+    raceQueue = []
     currentRace = null // curr Race obj
 
     initiateNewRace() {
         if (this.currentRace) throw new Error("The current race must be ended first.")
 
-        this.currentRace = new Race()
+        if (!this.currentRace) {
+            this.currentRace = new Race()
+        } else {
+            this.raceQueue.push(newRace)
+        }
     }
 
+    startCurrentRace() {
+        if (!this.currentRace) {
+            throw new Error("No current race.")
+        }
+
+        this.currentRace.startRace()
+    }
+    
     initiateRaceEnd() {
         if (!this.currentRace) throw new Error("No active race.")
 
@@ -40,6 +53,7 @@ class RaceState {
         this.currentRace.changeRaceStatus(RACE_STATUS.FINISHING)
     }
 
+    // finnishing current race and starting next one 
     endRace() {
         if (!this.currentRace) throw new Error("No Race or Race has ended.")
 
@@ -57,14 +71,45 @@ class RaceState {
             }
         }
 
+        // all drivers have finished or never started
+        this.currentRace.changeRaceStatus(RACE_STATUS.ENDED)
+
         this.passedRaces.push(this.currentRace)
+
         this.currentRace = null
+
+        this.startNextRace()
 
         return true
     }
 
-    forceRaceEnd() {
+    // taking the first race from the queue and making it current
+    startNextRace() {
+        this.currentRace = this.raceQueue.shift() ?? null
+
+        // automatically staring if the next race has drivers
+        if (this.currentRace && this.currentRace.drivers.size > 0) {
+            this.currentRace.startRace()
+        }
+
+        return this.currentRace
+    }
+
+    endNotStartedRace() {
+        if (!this.currentRace) {
+            return false
+        }
+
+
+        if (this.currentRace.raceStatus != RACE_STATUS.NOT_STARTED) {
+            return false
+        }
+
         this.currentRace = null
+
+        this.startNextRace()
+
+        return true
     }
 }
 
@@ -104,14 +149,6 @@ class Race {
         }
 
         return this.drivers.delete(carNumber)
-    }
-
-    startRace() {
-        if (this.raceStatus !== RACE_STATUS.NOT_STARTED) throw new Error("Race can only be started once.")
-        if (this.drivers.size === 0) throw new Error("Race should have from 1 up to 8 drivers.")
-
-        this.raceStatus = RACE_STATUS.RUNNING
-        this.endsAt = Date.now() + config.RACE_DURATION
     }
 
     registerFinishLineCrossing(carNumber, crossedAt = Date.now()) {
