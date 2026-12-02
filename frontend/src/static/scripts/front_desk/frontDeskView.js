@@ -142,6 +142,57 @@ export function renderDriverForms(socket, currRaceInfo) {
     }
 }
 
-export function raceQueueList(raceQueue) {
-    console.log("race queue", raceQueue)
+export function renderRaceQueue(raceQueue) {
+    document.querySelector(".raceQueueDiv")?.remove()
+
+    const raceQueueDiv = document.createElement("div")
+    raceQueueDiv.classList.add("raceQueueDiv")
+
+    const raceQueueTitle = document.createElement("h2")
+    raceQueueTitle.textContent = "Planned races:"
+
+    const raceList = document.createElement("ul")
+    raceList.classList.add("race-queue")
+
+    raceQueueDiv.append(raceQueueTitle, raceList)
+
+    if (raceQueue.length === 0) {
+        const emptyMessage = document.createElement("li")
+        emptyMessage.textContent = "No scheduled races yet."
+        raceList.append(emptyMessage)
+    } else {
+        raceQueue.forEach(race => {
+            const plannedRace = document.createElement("li")
+            plannedRace.classList.add("planned-race")
+
+            const raceTitle = document.createElement("h3")
+            raceTitle.textContent = `Race #${race.raceNumber}`
+
+            const raceStatus = document.createElement("p")
+            raceStatus.textContent = `Status: ${race.raceStatus}`
+
+            const driversList = document.createElement("ul")
+            driversList.classList.add("drivers-list")
+
+            if (race.drivers.length === 0) {
+                const emptyDrivers = document.createElement("li")
+                emptyDrivers.textContent = "No drivers registered"
+                driversList.append(emptyDrivers)
+            } else {
+                race.drivers.forEach(driver => {
+                    const driverItem = document.createElement("li")
+                    driverItem.textContent =`Car #${driver.carNumber} — ${driver.driverName}`
+
+                    driversList.append(driverItem)
+                })
+            }
+
+            plannedRace.append(raceTitle, raceStatus, driversList)
+            raceList.append(plannedRace)
+        })
+    }
+
+    document.body.append(raceQueueDiv)
+
+    return raceQueueDiv
 }
