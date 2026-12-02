@@ -18,6 +18,7 @@ function initSocket(server, app) {
 
         socket.on('join_room', (room) => {
             socket.join(room)
+            socket.emit('room:joined', room) // to immediately send some info on connection
         })
 
         initFrontDeskSocket(io, socket, app)
