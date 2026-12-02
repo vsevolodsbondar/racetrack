@@ -93,7 +93,6 @@ export function renderInfo(infoWindow, currRaceInfo, socket) {
     infoWindow.replaceChildren()
 
     if (!currRaceInfo) {
-        console.log("!currRaceInfo")
         return
     }
 
@@ -141,4 +140,8 @@ export function renderDriverForms(socket, currRaceInfo) {
         regForm?.remove()
         removeForm?.remove()
     }
+}
+
+export function raceQueueList(raceQueue) {
+    console.log("race queue", raceQueue)
 }

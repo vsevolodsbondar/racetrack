@@ -6,15 +6,13 @@ const {
   getCurrentInfo
 } = require('../service/frontDesk')
 
-function initFrontDeskSocket(io, socket, app) {
+function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
-    const info = getCurrentInfo()
-    console.log('Broadcasting:', info)
-
-    io.to('front-desk').emit('current_race:updated', info)
+    io.to('front-desk').emit('current_info:updated', getCurrentInfo())
+    console.log(getCurrentInfo())
   }
 
-  socket.emit('current_race:updated', getCurrentInfo())
+  socket.emit('current_info:updated', getCurrentInfo())
 
   socket.on('front_desk:new_race_pressed', () => {
     console.log(registerNewRace())

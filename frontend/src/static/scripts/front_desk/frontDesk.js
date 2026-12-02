@@ -5,7 +5,8 @@ import {
   createNewRaceButton,
   renderDriverForms,
   createInfoWindow,
-  renderInfo
+  renderInfo,
+  raceQueueList,
 } from './frontDeskView.js'
 
 
@@ -18,10 +19,11 @@ async function enterDesk() {
       socket.emit('join_room', 'front-desk')
     })
 
-    socket.on('current_race:updated', (data) => {
-      console.log("data after button", data)
+    socket.on('current_info:updated', (data) => {
+      console.log("full data", data)
       renderInfo(infoWindow, data.currRaceInfo, socket)
       renderDriverForms(socket, data.currRaceInfo)
+      raceQueueList(data.raceQueue)
     })
 
     createRaceSessionsView()

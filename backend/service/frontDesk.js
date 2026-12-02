@@ -32,18 +32,37 @@ function registerNewRace() {
 }
 
 function getCurrentInfo() {
+  function mapDrivers(race) {
+    return [...race.drivers.values()]
+      .sort((a, b) => a.carNumber - b.carNumber)
+      .map(d => ({
+        carNumber: d.carNumber,
+        driverName: d.driverName
+      }))
+  }
+
   const currRaceInfo = raceState.currentRace ? {
     raceNumber: raceState.currentRace.raceNumber,
-    drivers: [...raceState.currentRace.drivers.values()]
-      .sort((a, b) => a.carNumber - b.carNumber)
-      .map((d) => ({ carNumber: d.carNumber, driverName: d.driverName }))
+    drivers: mapDrivers(raceState.currentRace)
   } : null
 
+  const raceQueue = raceState.raceQueue.map(race => ({
+    raceNumber: race.raceNumber,
+    raceStatus: race.raceStatus,
+    drivers: mapDrivers(race)
+  }))
+
+  const passedRaces = raceState.passedRaces.map(race => ({
+    raceNumber: race.raceNumber,
+    raceStatus: race.raceStatus,
+    drivers: mapDrivers(race)
+  }))
+  
+
   return {
-    scheduledRaces: {
-      raceQueue: raceState.raceQueue
-    },
-    currRaceInfo
+    raceQueue,
+    currRaceInfo,
+    passedRaces
   }
 }
 
