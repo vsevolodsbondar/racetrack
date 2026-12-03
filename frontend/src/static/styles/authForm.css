@@ -1,0 +1,14 @@
+.authForm{
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-error {
+    opacity: 0;
+    transition: opacity 0.3s ease;
+}
+
+.auth-error.visible {
+    opacity: 1;
+}
