@@ -28,6 +28,7 @@ button {
     margin: 10px;
     border: 1px solid var(--border);
     border-radius: 7px;
+    width: 30%;
     background: var(--bg-card);
     color: var(--text-main);
     font-size: 14px;

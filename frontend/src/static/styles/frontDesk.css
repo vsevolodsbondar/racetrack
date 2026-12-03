@@ -12,6 +12,10 @@
     text-align: center;
 }
 
+.race_number {
+    margin: 10px;
+}
+
 .fullscreen-button {
     margin-left: auto;
 }
@@ -47,6 +51,9 @@
 
 .raceSessionManaging {
     border-top: 3px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items:flex-start;
 }
 
 .info-window {
@@ -73,6 +80,7 @@
     background: var(--accent);
     border-color: var(--accent);
     color: white;
+    /* width: 30%; */
 }
 
 .raceSessionManaging > button:hover {
@@ -83,8 +91,9 @@
 
 .driverAddingForm,
 .driverRemovingForm {
+    width: 100%;
     display: flex;
-    flex-direction: column;
+    flex-direction:row;
     gap: 10px;
     padding: 16px;
     background: var(--bg-card);
@@ -93,7 +102,6 @@
 }
 
 .driverAddingForm::before {
-    content: "REGISTER DRIVER";
     color: var(--text-muted);
     font-size: 11px;
     font-weight: 800;
@@ -101,7 +109,6 @@
 }
 
 .driverRemovingForm::before {
-    content: "REMOVE DRIVER";
     color: var(--text-muted);
     font-size: 11px;
     font-weight: 800;
@@ -327,4 +334,21 @@
     .race-dashboard {
         grid-template-columns: 1fr;
     }
+}
+
+.carSelect {
+    width: 30%;
+    padding: 12px;
+    margin: 5px;
+    background: #151820;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+}
+
+.carSelect:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 107, 36, 0.12);
 }

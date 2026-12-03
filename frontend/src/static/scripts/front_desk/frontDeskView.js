@@ -22,11 +22,16 @@ export function createRaceSessionsView() {
     return raceSessionsDiv
 }
 
-export function createNewRaceButton(socket) {
+export function renderNewRaceButton(socket, currRaceInfo) {
     const raceSessionView = document.querySelector(".raceSessionManaging")
 
+    raceSessionView.querySelector(".newRaceButton")?.remove()
+
+    if (currRaceInfo) return
+
     const button = document.createElement("button")
-    button.textContent = "Create New Race"
+    button.classList.add("newRaceButton")
+    button.textContent = "New Race"
 
     button.addEventListener('click', () => {
         socket.emit('front_desk:new_race_pressed')
@@ -45,6 +50,7 @@ export function createDriverRegistrationForm(socket, drivers) {
     nameInput.placeholder = "Driver name"
 
     const carSelect = document.createElement("select")
+    carSelect.classList.add("carSelect")
     const occupiedNumbers = drivers.map(driver => driver.carNumber)
     for (let i = 1; i <= 8; i++) {
         if (!occupiedNumbers.includes(i)) {
@@ -83,7 +89,7 @@ export function createDriverDeletionForm(socket, drivers) {
     removeForm.classList.add("driverRemovingForm")
 
     const carSelect = document.createElement("select")
-
+    carSelect.classList.add("carSelect")
     for (let driver of drivers) {
         const option = document.createElement("option")
         option.value = driver.carNumber
@@ -107,16 +113,10 @@ export function createDriverDeletionForm(socket, drivers) {
     raceSessionView.append(removeForm)
 }
 
-export function createInfoWindow() {
-    const infoWindow = document.createElement("section")
-    infoWindow.classList.add("info-window")
 
-    document.querySelector(".raceSessionManaging").append(infoWindow)
-
-    return infoWindow
-}
-
-export function renderInfo(infoWindow, currRaceInfo, socket) {
+export function renderInfo(currRaceInfo, socket) {
+    const infoWindow = document.querySelector(".raceSessionManaging")
+    // infoWindow.classList.add("info-window")
     infoWindow.replaceChildren()
 
     if (!currRaceInfo) {
@@ -124,6 +124,7 @@ export function renderInfo(infoWindow, currRaceInfo, socket) {
     }
 
     const title = document.createElement("h3")
+    title.classList.add("race_number")
     title.textContent = `Race #${currRaceInfo.raceNumber}`
     infoWindow.append(title)
 
@@ -142,13 +143,12 @@ export function renderInfo(infoWindow, currRaceInfo, socket) {
 
     const registerRaceButton = document.createElement("button")
     registerRaceButton.textContent = "Register race"
-    infoWindow.append(registerRaceButton)
 
     registerRaceButton.addEventListener('click', () => {
         socket.emit('front_desk:register_race_pressed')
     })
 
-    infoWindow.append(list)
+    infoWindow.append(list, registerRaceButton)
 }
 
 export function renderDriverForms(socket, currRaceInfo) {
