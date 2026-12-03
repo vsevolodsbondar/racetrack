@@ -5,7 +5,9 @@
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta http-equiv="X-UA-Compatible" content="ie=edge" />
         <title>Racetrack Front Desk</title>
-        <link rel="stylesheet" href="/src/static/styles/main.css" />
+        <link rel="stylesheet" href="/src/static/styles/frontDesk.css"/>
+        <link rel="stylesheet" href="/src/static/styles/main.css"/>
+        <link rel="stylesheet" href="/src/static/styles/authForm.css"/>
         <link
             rel="icon"
             href="/src/static/imgs/icons/finish-flag.png"
@@ -13,6 +15,8 @@
         />
     </head>
     <body>
-        <script type="module" src="/src/static/scripts/front_desk.js"></script>
+        <h1 class="front_desk_title">Front Desk</h1>
+        <script src="/socket.io/socket.io.js"></script>
+        <script type="module" src="/src/static/scripts/front_desk/frontDesk.js"></script>
     </body>
 </html>

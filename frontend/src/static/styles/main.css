@@ -1,0 +1,67 @@
+:root {
+    --bg-main: #111318;
+    --bg-panel: #1b1e26;
+    --bg-card: #232733;
+    --bg-hover: #2d3341;
+    --accent: #ff6b24;
+    --accent-hover: #ff8549;
+    --text-main: #f0f1f5;
+    --text-muted: #9299a8;
+    --border: #343a48;
+    --success: #39c98a;
+    --danger: #ed5353;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 10px;
+    background: var(--bg-main);
+    color: var(--text-main);
+    font-family: "Segoe UI", Arial, sans-serif;
+}
+
+button {
+    padding: 12px 16px;
+    margin: 10px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+    background: var(--bg-card);
+    color: var(--text-main);
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s, border-color 0.2s;
+}
+
+button:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+input {
+    width: 30%;
+    padding: 12px;
+    margin: 5px;
+    background: #151820;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+}
+
+input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 107, 36, 0.12);
+}
+
+input::placeholder {
+    color: #777e8d;
+}

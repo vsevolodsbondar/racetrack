@@ -1,14 +1,20 @@
 const app = require('./app')
 const config = require('./config')
 const http = require('http')
+const { initSocket } = require('./socket/index.js')
 
 //check if there are accesskeys set as env vars
-config.checkAccessKeys()
+if (!config.checkAccessKeys()){
+    process.exit(1)
+}
 config.duration()
 
 const server = http.createServer(app)
 
-const startServer = async () => {
+//init socket server and routes
+initSocket(server, app)
+
+const startServer = () => {
     try {
         console.log("Starting server...")
         // some others init components with await

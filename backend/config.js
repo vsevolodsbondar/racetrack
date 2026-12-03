@@ -6,6 +6,7 @@ const PORT = process.env.PORT
 const RECEPTIONIST_KEY = process.env.RECEPTIONIST_KEY
 const OBSERVER_KEY = process.env.OBSERVER_KEY
 const SAFETY_KEY = process.env.SAFETY_KEY
+let RACE_DURATION = 0
 
 
 function checkAccessKeys() {
@@ -14,16 +15,18 @@ function checkAccessKeys() {
 
   if (missing.length > 0) {
     console.error(`Missing access key: ${missing.join(', ')}\n`)
-    process.exit(1)
+    return false
   }
+
+  return true
 }
 
 function duration() {
   const isDev = process.argv.includes('--dev')
   if (isDev) {
-    console.log("10 MIN race")
+    RACE_DURATION = 600000
   } else {
-    console.log("1min race")
+    RACE_DURATION = 60000
   }
 }
 
@@ -33,6 +36,7 @@ module.exports = {
     SAFETY_KEY,
     OBSERVER_KEY,
     RECEPTIONIST_KEY,
+    RACE_DURATION, 
     checkAccessKeys,
     duration
 }
