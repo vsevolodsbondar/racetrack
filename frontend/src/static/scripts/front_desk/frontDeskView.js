@@ -35,7 +35,7 @@ export function createNewRaceButton(socket) {
     raceSessionView.append(button)
 }
 
-export function createDriverRegistrationForm(socket) {
+export function createDriverRegistrationForm(socket, drivers) {
     const raceSessionView = document.querySelector(".raceSessionManaging")
 
     const regForm = document.createElement("div")
@@ -44,49 +44,66 @@ export function createDriverRegistrationForm(socket) {
     const nameInput = document.createElement("input")
     nameInput.placeholder = "Driver name"
 
-    const carInput = document.createElement("input")
-    carInput.type = "text"
-    carInput.placeholder = "Car number"
+    const carSelect = document.createElement("select")
+    const occupiedNumbers = drivers.map(driver => driver.carNumber)
+    for (let i = 1; i <= 8; i++) {
+        if (!occupiedNumbers.includes(i)) {
+            const option = document.createElement("option")
+            option.value = i
+            option.textContent = `Car ${i}`
+
+            carSelect.append(option)
+        }
+    }
 
     const regDriver = document.createElement("button")
     regDriver.textContent = "Register Driver"
 
     regDriver.addEventListener('click', () => {
         socket.emit('front_desk:racer_registration_pressed', {
-            carNumber: carInput.value.trim(),
+            carNumber: Number(carSelect.value),
             name: nameInput.value.trim()
         })
 
         nameInput.value = ""
-        carInput.value = ""
+        carSelect.selectedIndex = 0
     })
 
-    regForm.append(nameInput, carInput, regDriver)
+    regForm.append(nameInput, carSelect, regDriver)
     raceSessionView.append(regForm)
 }
 
-export function createDriverDeletionForm(socket) {
+export function createDriverDeletionForm(socket, drivers) {
+    if (drivers.length === 0) {
+        return
+    }
     const raceSessionView = document.querySelector(".raceSessionManaging")
 
     const removeForm = document.createElement("div")
     removeForm.classList.add("driverRemovingForm")
 
-    const removeCarInput = document.createElement("input")
-    removeCarInput.type = "text"
-    removeCarInput.placeholder = "Car number"
+    const carSelect = document.createElement("select")
+
+    for (let driver of drivers) {
+        const option = document.createElement("option")
+        option.value = driver.carNumber
+        option.textContent = `Car ${driver.carNumber} - ${driver.driverName}`
+
+        carSelect.append(option)
+    }
 
     const removeDriver = document.createElement("button")
     removeDriver.textContent = "Remove Driver"
 
     removeDriver.addEventListener('click', () => {
         socket.emit('front_desk:racer_deletion_pressed', {
-            carNumber: removeCarInput.value.trim()
+            carNumber: Number(carSelect.value)
         })
 
-        removeCarInput.value = ""
+        carSelect.selectedIndex = 0
     })
 
-    removeForm.append(removeCarInput, removeDriver)
+    removeForm.append(carSelect, removeDriver)
     raceSessionView.append(removeForm)
 }
 
@@ -139,13 +156,11 @@ export function renderDriverForms(socket, currRaceInfo) {
     let removeForm = document.querySelector(".driverRemovingForm")
 
     if (currRaceInfo) {
-        if (!regForm) {
-            createDriverRegistrationForm(socket)
-        }
+        regForm?.remove()
+        removeForm?.remove()
 
-        if (!removeForm) {
-            createDriverDeletionForm(socket)
-        }
+        createDriverRegistrationForm(socket, currRaceInfo.drivers)
+        createDriverDeletionForm(socket, currRaceInfo.drivers)
     } else {
         regForm?.remove()
         removeForm?.remove()
@@ -223,4 +238,16 @@ export function renderRaceQueue(raceQueue) {
     document.querySelector(".race-dashboard").append(raceQueueDiv)
 
     return raceQueueDiv
+}
+
+
+function showError(message) {
+    const errMsg = document.querySelector("#errMsg")
+
+    errMsg.textContent = message
+    errMsg.classList.add("visible")
+
+    setTimeout(() => {
+        errMsg.classList.remove("visible")
+    }, 2000)
 }
