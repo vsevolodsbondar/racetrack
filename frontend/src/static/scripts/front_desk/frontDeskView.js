@@ -18,7 +18,11 @@ export function createRaceSessionsView() {
     const raceInfo = document.createElement("div")
     raceInfo.classList.add("raceInfo")
 
-    raceSessionManaging.append(managingTitle, formParts, raceInfo)
+    const formErrMsg = document.createElement("p")
+    formErrMsg.id = "formErrMsg"
+    formErrMsg.classList.add("error-message")
+
+    raceSessionManaging.append(managingTitle, formParts, raceInfo, formErrMsg)
     dashboard.append(raceSessionManaging)
     raceSessionsDiv.append(dashboard)
     document.body.append(raceSessionsDiv)
@@ -56,6 +60,10 @@ export function renderInfo(currRaceInfo, socket) {
     registerRaceButton.textContent = "Register race"
 
     registerRaceButton.addEventListener('click', () => {
+        if (currRaceInfo.drivers.length < 2) {
+            showError("Minimum 2 drivers has to be registered.")
+            return
+        }
         socket.emit('front_desk:register_race_pressed')
     })
 
@@ -116,6 +124,11 @@ export function createDriverRegistrationForm(socket, drivers) {
     regDriver.textContent = "Add Driver"
 
     regDriver.addEventListener('click', () => {
+        if (nameInput.value.trim() === "") {
+            showError("Invalid driver name!")
+            return
+        }
+
         socket.emit('front_desk:racer_registration_pressed', {
             carNumber: Number(carSelect.value),
             name: nameInput.value.trim()
@@ -269,12 +282,11 @@ export function renderRaceQueue(raceQueue) {
 
 
 function showError(message) {
-    const errMsg = document.querySelector("#errMsg")
-
-    errMsg.textContent = message
-    errMsg.classList.add("visible")
+    const formErrMsg = document.querySelector("#formErrMsg")
+    formErrMsg.textContent = message
+    formErrMsg.classList.add("visible")
 
     setTimeout(() => {
-        errMsg.classList.remove("visible")
+        formErrMsg.classList.remove("visible")
     }, 2000)
 }
