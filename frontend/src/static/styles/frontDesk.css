@@ -12,6 +12,10 @@
     text-align: center;
 }
 
+.race_number {
+    margin: 10px;
+}
+
 .fullscreen-button {
     margin-left: auto;
 }
@@ -47,6 +51,9 @@
 
 .raceSessionManaging {
     border-top: 3px solid var(--accent);
+    display: flex;
+    flex-direction: column;
+    align-items:flex-start;
 }
 
 .info-window {
@@ -73,6 +80,7 @@
     background: var(--accent);
     border-color: var(--accent);
     color: white;
+    width: 30%;
 }
 
 .raceSessionManaging > button:hover {
@@ -81,10 +89,34 @@
 
 /* FORMS */
 
-.driverAddingForm,
-.driverRemovingForm {
+.formParts {
     display: flex;
     flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    width: 100%;
+}
+
+.form-description {
+    margin: 0;
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.form-controls {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    width: 100%;
+}
+
+.driverAddingForm,
+.driverRemovingForm {
+    width: 100%;
+    display: flex;
+    flex-direction:row;
     gap: 10px;
     padding: 16px;
     background: var(--bg-card);
@@ -93,7 +125,6 @@
 }
 
 .driverAddingForm::before {
-    content: "REGISTER DRIVER";
     color: var(--text-muted);
     font-size: 11px;
     font-weight: 800;
@@ -101,7 +132,6 @@
 }
 
 .driverRemovingForm::before {
-    content: "REMOVE DRIVER";
     color: var(--text-muted);
     font-size: 11px;
     font-weight: 800;
@@ -128,6 +158,9 @@
 
 /* CURRENT RACE */
 
+.raceSessionManaging h2 {
+    color: var(--accent);
+}
 .info-window h3 {
     color: #64a7ff;
     font-size: 22px;
@@ -190,7 +223,6 @@
 
 .drivers-list {
     padding-left: 18px;
-    color: var(--text-muted);
     font-size: 13px;
 }
 
@@ -308,15 +340,6 @@
     letter-spacing: 1px;
 }
 
-.drivers-list {
-    padding-left: 20px;
-    color: var(--text-muted);
-}
-
-.drivers-list li {
-    padding: 5px 0;
-}
-
 .empty-message {
     color: var(--text-muted);
     text-align: center;
@@ -327,4 +350,32 @@
     .race-dashboard {
         grid-template-columns: 1fr;
     }
+}
+
+.carSelect {
+    width: 30%;
+    padding: 12px;
+    margin: 5px;
+    background: #151820;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    color: var(--text-main);
+    font-size: 14px;
+    outline: none;
+}
+
+.carSelect:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px rgba(255, 107, 36, 0.12);
+}
+
+.error-message {
+    margin: 0;
+    opacity: 0;
+    transition: opacity 0.3s ease;
+    color: var(--danger);
+}
+
+.error-message.visible {
+    opacity: 1;
 }
