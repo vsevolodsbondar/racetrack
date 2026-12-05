@@ -1,5 +1,5 @@
-const { v4: uuidv4 } = require('uuid')
 const config = require('../config')
+const { v4: uuidv4 } = require('uuid')
 
 const RACE_STATUS = Object.freeze({
     NOT_STARTED: "not started", // Race announced
@@ -20,18 +20,28 @@ class RaceState {
     passedRaces = [] // array of RaceSession obj
     raceQueue = []
     currentRace = null // curr Race obj
-
+    
     initiateNewRace() {
         const raceNumb = this.passedRaces.length + this.raceQueue.length + (this.currentRace ? 1 : 0) + 1
         const race = new Race(raceNumb)
         
         if (!this.currentRace) {
             this.currentRace = race
-        } else {
-            this.raceQueue.push(race)
+        } 
+
+        return this.currentRace
+    }
+
+    registerRace() {
+        const validRequest = this.currentRace.drivers.size >= 2 
+        if (!validRequest) {
+            return false
         }
 
-        return race
+        this.raceQueue.push(this.currentRace)
+        this.currentRace = null
+
+        return true
     }
 
     startCurrentRace() {
@@ -162,7 +172,7 @@ class Race {
     raceStatus // RaceStatus "enum"
     raceFlag // RaceFlagSate "enum"
     endsAt // server time (ms) when the timer ends
-    drivers
+    drivers // map with drivers
 
     constructor(raceNumber) {
         this.raceNumber = raceNumber
@@ -181,7 +191,9 @@ class Race {
         const currDrivers = this.drivers.size
         if (currDrivers >= 8) return false
         if (this.drivers.has(carNumber)) return false
-
+        if (isNaN(carNumber) || carNumber < 1 || carNumber > 8) return false
+        if (driverName.trim().length < 2) return false
+        
         const driver = new Driver(carNumber, driverName)
         this.drivers.set(carNumber, driver)
 
@@ -201,7 +213,7 @@ class Race {
         if (this.drivers.size === 0) throw new Error("Race should have from 1 up to 8 drivers.")
 
         this.changeRaceStatus(RACE_STATUS.RUNNING)
-        this.endsAt = Date.now() + config.duration
+        this.endsAt = Date.now() + config.RACE_DURATION
     }
 
     registerFinishLineCrossing(carNumber, crossedAt = Date.now()) {

@@ -13,33 +13,37 @@ export default function authenticate(accessRoute) {
             const accessKey = formData.get("accessKey")
 
             try {
-                const response = await fetch(`http://localhost:8080/auth`, {
+                const response = await fetch("http://localhost:8080/auth", {
                     method: "POST",
-                        headers: {
+                    headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ accessKey, accessRoute})
+                    body: JSON.stringify({ accessKey, accessRoute })
                 })
 
                 if (!response.ok) {
-                    const authErrMsg = document.querySelector("#authErrMsg")
-                    authErrMsg.style.opacity = 1
-                    authErrMsg.textContent = "Authentification failed. Try again."
-
-                    setTimeout(()=> {
-                        authErrMsg.style.opacity = 0
-                        authErrMsg.textContent = null
-                    }, 2000)
-
+                    showAuthError("Authentication failed. Try again.")
                     return
                 }
 
                 form.remove()
-
                 resolve(true)
+
             } catch (error) {
                 console.error(error)
+                showAuthError("Server connection failed. Try again.")
             }
         })
     })
+}
+
+function showAuthError(message) {
+    const authErrMsg = document.querySelector("#authErrMsg")
+
+    authErrMsg.textContent = message
+    authErrMsg.classList.add("visible")
+
+    setTimeout(() => {
+        authErrMsg.classList.remove("visible")
+    }, 2000)
 }
