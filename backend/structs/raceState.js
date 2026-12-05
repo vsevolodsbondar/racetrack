@@ -1,12 +1,9 @@
 const { v4: uuidv4 } = require('uuid')
-
-const RACE_DURATIONS = Object.freeze({
-    SHORT_RACE_MS: 60000,
-    LONG_RACE_MS: 600000
-})
+const config = require('../config')
 
 const RACE_STATUS = Object.freeze({
     NOT_STARTED: "not started", // Race announced
+    CANCELLED: "cancelled", // Was created but cancelled
     RUNNING: "running", //Timer is going, laps are counted
     FINISHING: "finnishing", //Finish mode, cars are returning, laps are still counted
     ENDED: "ended" // Safety Official ended the session, laps are not counted
@@ -21,14 +18,30 @@ const RACE_FLAG_STATE = Object.freeze({
 
 class RaceState {
     passedRaces = [] // array of RaceSession obj
+    raceQueue = []
     currentRace = null // curr Race obj
 
     initiateNewRace() {
-        if (this.currentRace) throw new Error("The current race must be ended first.")
+        const raceNumb = this.passedRaces.length + this.raceQueue.length + (this.currentRace ? 1 : 0) + 1
+        const race = new Race(raceNumb)
+        
+        if (!this.currentRace) {
+            this.currentRace = race
+        } else {
+            this.raceQueue.push(race)
+        }
 
-        this.currentRace = new Race()
+        return race
     }
 
+    startCurrentRace() {
+        if (!this.currentRace) {
+            throw new Error("No current race.")
+        }
+
+        this.currentRace.startRace()
+    }
+    
     initiateRaceEnd() {
         if (!this.currentRace) throw new Error("No active race.")
 
@@ -39,42 +52,120 @@ class RaceState {
         this.currentRace.changeRaceStatus(RACE_STATUS.FINISHING)
     }
 
+    // finnishing current race and starting next one 
     endRace() {
         if (!this.currentRace) throw new Error("No Race or Race has ended.")
 
         if (this.currentRace.raceStatus != RACE_STATUS.FINISHING) return false
 
         for (const driver of this.currentRace.drivers.values()) {
-            // if driver never crossed starting line
-            if (driver.currentLap === null) {
-                driver.finishedAt = "NOT STARTED."
-            }
-
-            if (driver.finishedAt === null) {
-                allDriversFinnished = false
+            // if driver never crossed starting line 
+            if (driver.currentLap !== null) {
                 return false
             }
         }
 
+        // all drivers have finished or never started
+        this.currentRace.changeRaceStatus(RACE_STATUS.ENDED)
+
         this.passedRaces.push(this.currentRace)
+
         this.currentRace = null
+
+        this.startNextRace()
 
         return true
     }
 
-    forceRaceEnd() {
+    // taking the first race from the queue and making it current
+    startNextRace() {
+        if (this.currentRace) {
+            throw new Error("Current race must be finished first.")
+        }
+
+        this.currentRace = this.raceQueue.shift() ?? null
+
+        // automatically staring if the next race has drivers
+        if (this.currentRace && this.currentRace.drivers.size > 0) {
+            this.currentRace.startRace()
+        }
+
+        return this.currentRace
+    }
+
+    cancelRace(raceId) {
+        if (this.currentRace?.raceId === raceId) {
+            return this.endNotStartedRace()
+        }
+
+        const raceIdx = this.raceQueue.findIndex(
+            race => race.raceId === raceId
+        ) 
+
+        if (raceIdx === -1) return false
+        const race = this.raceQueue[raceIdx]
+
+        race.changeRaceStatus(RACE_STATUS.CANCELLED)
+        this.raceQueue.splice(raceIdx, 1)
+        this.passedRaces.push(race)
+
+        return true
+    }
+
+    endNotStartedRace() {
+        if (!this.currentRace) {
+            return false
+        }
+
+        if (this.currentRace.raceStatus != RACE_STATUS.NOT_STARTED) {
+            return false
+        }
+
+        this.currentRace.changeRaceStatus(RACE_STATUS.CANCELLED)
+        this.passedRaces.push(this.currentRace)
+
         this.currentRace = null
+
+        this.startNextRace()
+
+        return true
+    }
+
+    getRaceById(raceId) {
+        if (this.currentRace?.raceId === raceId) {
+            return this.currentRace
+        }
+
+        return this.raceQueue.find(race => race.raceId === raceId) ?? null
+    }
+
+    addDriverToRace(raceId, carNumber, driverName) {
+        const race = this.getRaceById(raceId)
+
+        if (!race) return false
+
+        return race.addDriverToRace(carNumber, driverName)
+    }
+
+    removeDriverFromRace(raceId, carNumber) {
+        const race = this.getRaceById(raceId)
+
+        if (!race) return false
+
+        return race.removeDriverFromRace(carNumber)
     }
 }
 
 class Race {
+    raceNumber
     raceId // uuid
     raceStatus // RaceStatus "enum"
     raceFlag // RaceFlagSate "enum"
     endsAt // server time (ms) when the timer ends
     drivers
 
-    constructor() {
+    constructor(raceNumber) {
+        this.raceNumber = raceNumber
         this.raceId = uuidv4()
         this.drivers = new Map()
         this.raceStatus = RACE_STATUS.NOT_STARTED
@@ -105,13 +196,12 @@ class Race {
         return this.drivers.delete(carNumber)
     }
 
-    startRace(durationMs) {
+    startRace() {
         if (this.raceStatus !== RACE_STATUS.NOT_STARTED) throw new Error("Race can only be started once.")
         if (this.drivers.size === 0) throw new Error("Race should have from 1 up to 8 drivers.")
-        if (durationMs !== 60000 || durationMs !== 60000) throw new Error("Duration must be a 1 or 10 min.")
 
-        this.raceStatus = RACE_STATUS.RUNNING
-        this.endsAt = Date.now() + durationMs
+        this.changeRaceStatus(RACE_STATUS.RUNNING)
+        this.endsAt = Date.now() + config.duration
     }
 
     registerFinishLineCrossing(carNumber, crossedAt = Date.now()) {
@@ -142,10 +232,14 @@ class Race {
 
     changeRaceStatus(newStatus) {
         const allowedTransitions = {
-            [RACE_STATUS.NOT_STARTED]: [RACE_STATUS.RUNNING],
+            [RACE_STATUS.NOT_STARTED]: [
+                RACE_STATUS.RUNNING,
+                RACE_STATUS.CANCELLED
+            ],
             [RACE_STATUS.RUNNING]: [RACE_STATUS.FINISHING],
             [RACE_STATUS.FINISHING]: [RACE_STATUS.ENDED],
             [RACE_STATUS.ENDED]: [],
+            [RACE_STATUS.CANCELLED]: [],
         }
 
         const allowed = allowedTransitions[this.raceStatus]
@@ -170,7 +264,7 @@ class Driver {
         this.driverName = driverName
     }
 
-    // used when race is not in FINNISHING mode
+    // used when race is not in FINISHING mode
     registerFinishLineCrossing(crossedAt) {
         if (this.finishedAt !== null) return null // can't register if race was finnished by driver
 
@@ -251,7 +345,6 @@ module.exports = {
     Race,
     Driver,
     Lap,
-    RACE_DURATIONS,
     RACE_STATUS,
     RACE_FLAG_STATE
 }
