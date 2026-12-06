@@ -14,6 +14,9 @@ services:
     container_name: racetrack-redis
     restart: unless-stopped
     command: redis-server --appendonly yes
+    #Should be exluded when not developing locally
+    ports:
+      - "6379:6379"
     volumes:
       - redis_data:/data
 

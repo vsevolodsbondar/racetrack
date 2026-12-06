@@ -14,10 +14,12 @@ const server = http.createServer(app)
 //init socket server and routes
 initSocket(server, app)
 
-const startServer = () => {
+const startServer = async () => {
     try {
         console.log("Starting server...")
         // some others init components with await
+
+        await config.connectRedis()
 
         server.listen(config.PORT, () => {
             console.log(`Started server on port ${config.PORT}`)
