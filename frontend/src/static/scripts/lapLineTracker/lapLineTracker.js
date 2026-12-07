@@ -5,7 +5,7 @@ import {
 } from './lapLineTrackerView.js'
 
 async function enterDesk() {
-    await authenticate("front-desk")
+    await authenticate("lap-line-tracker")
 
     const socket = io()
 
