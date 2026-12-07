@@ -9,7 +9,6 @@ const {
 function initFrontDeskSocket(io, socket, app) {
   const broadcastInfo = () => {
     io.to('front-desk').emit('current_info:updated', getCurrentInfo())
-    console.log(getCurrentInfo())
   }
 
   socket.emit('current_info:updated', getCurrentInfo())
