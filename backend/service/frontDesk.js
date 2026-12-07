@@ -8,7 +8,6 @@ function registerDriver(carNumber, driverName) {
 
   console.log('NO CURRENT RACE')
   return('NO CURRENT RACE')
-
 }
 
 function deleteDriver(carNumber) {
@@ -22,27 +21,49 @@ function deleteDriver(carNumber) {
 
 }
 
+function registerCurrentRace() {
+  return raceState.registerRace() 
+}
 
 function registerNewRace() {
-  if (raceState.currentRace == null) {
-    raceState.initiateNewRace()
-    return `new race initialised`
-  }
+  const race = raceState.initiateNewRace()
 
-  return('Error: Current race is still in process')
-
+  return race
 }
 
-function getCurrentRaceInfo() {
-  const race = raceState.currentRace
-  if (race == null) return { hasRace: false, drivers: [] }
+function getCurrentInfo() {
+  function mapDrivers(race) {
+    return [...race.drivers.values()]
+      .sort((a, b) => a.carNumber - b.carNumber)
+      .map(d => ({
+        carNumber: d.carNumber,
+        driverName: d.driverName
+      }))
+  }
+
+  const currRaceInfo = raceState.currentRace ? {
+    raceNumber: raceState.currentRace.raceNumber,
+    drivers: mapDrivers(raceState.currentRace)
+  } : null
+
+  const raceQueue = raceState.raceQueue.map(race => ({
+    raceNumber: race.raceNumber,
+    raceStatus: race.raceStatus,
+    drivers: mapDrivers(race)
+  }))
+
+  const passedRaces = raceState.passedRaces.map(race => ({
+    raceNumber: race.raceNumber,
+    raceStatus: race.raceStatus,
+    drivers: mapDrivers(race)
+  }))
+  
 
   return {
-    hasRace: true,
-    drivers: [...race.drivers.values()]
-      .sort((a, b) => a.carNumber - b.carNumber)
-      .map((d) => ({ carNumber: d.carNumber, driverName: d.driverName }))
+    raceQueue,
+    currRaceInfo,
+    passedRaces
   }
 }
 
-module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentRaceInfo}
+module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentInfo, registerCurrentRace}

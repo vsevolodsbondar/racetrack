@@ -10,6 +10,7 @@ const raceFlagsHandler = require('./handler/raceFlagsHandler')
 const leaderBoardHandler = require(`./handler/leaderBoardHandler`)
 const nextRaceHandler = require(`./handler/nextRaceHandler`)
 const raceControlHandler = require(`./handler/raceControlHandler`)
+const cookieParser = require('cookie-parser')
 
 const frontendPath = path.resolve(__dirname, '../frontend')
 const authHandler = require('./handler/authHandler')
@@ -20,6 +21,7 @@ app.use(express.static(frontendPath))
 //helps app read JSON data sent from the client (like in POST or PUT requests) and makes it available in req.body
 app.use(express.json())
 app.use(cors())
+app.use(cookieParser())
 
 //logging
 app.use(morgan('tiny'))
