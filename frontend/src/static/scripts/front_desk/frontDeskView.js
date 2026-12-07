@@ -207,7 +207,7 @@ export function renderDriverForms(socket, currRaceInfo) {
     }
 }
 
-export function renderRaceQueue(raceQueue) {
+export function renderRaceQueue(raceQueue, socket) {
     document.querySelector(".raceQueueDiv")?.remove()
 
     const raceQueueDiv = document.createElement("section")
@@ -216,12 +216,22 @@ export function renderRaceQueue(raceQueue) {
     const raceQueueTitle = document.createElement("h2")
     raceQueueTitle.textContent = "Planned Races:"
 
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    // temp button to start next race
+    const startRaceButton = document.createElement("button")
+    startRaceButton.textContent = "Start next race"
+
+    startRaceButton.addEventListener('click', () => {
+        socket.emit('front_desk:start_next_race')
+    })  
+    // !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+    // temp button to start next race
     const raceList = document.createElement("div")
     raceList.classList.add("race-queue")
 
-    raceQueueDiv.append(raceQueueTitle, raceList)
+    raceQueueDiv.append(raceQueueTitle,startRaceButton,raceList)
 
-    if (raceQueue.length === 0) {
+    if (!raceQueue || raceQueue.length === 0) {
         const emptyMessage = document.createElement("p")
         emptyMessage.textContent = "No scheduled races yet."
         emptyMessage.classList.add("empty-message")

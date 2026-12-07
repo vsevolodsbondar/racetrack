@@ -19,56 +19,69 @@ const RACE_FLAG_STATE = Object.freeze({
 class RaceState {
     passedRaces = [] // array of RaceSession obj
     raceQueue = []
-    currentRace = null // curr Race obj
+
+    activeRace  = null // active Race obj
+    preparingRace = null // Race obj that is used in frontDesk to initiate a race
+
     
     initiateNewRace() {
-        const raceNumb = this.passedRaces.length + this.raceQueue.length + (this.currentRace ? 1 : 0) + 1
-        const race = new Race(raceNumb)
-        
-        if (!this.currentRace) {
-            this.currentRace = race
-        } 
+        if (this.preparingRace) {
+            return this.preparingRace
+        }
 
-        return this.currentRace
+        const raceNumb = this.passedRaces.length + this.raceQueue.length + (this.activeRace ? 1 : 0) + 1
+        
+        this.preparingRace = new Race(raceNumb) 
+
+        return this.preparingRace
     }
 
     registerRace() {
-        const validRequest = this.currentRace.drivers.size >= 2 
-        if (!validRequest) {
+        if (!this.preparingRace) return false
+ 
+        if (this.preparingRace.drivers.size < 2 ) {
             return false
         }
 
-        this.raceQueue.push(this.currentRace)
-        this.currentRace = null
+        this.raceQueue.push(this.preparingRace)
+        this.preparingRace = null
 
         return true
     }
 
-    startCurrentRace() {
-        if (!this.currentRace) {
-            throw new Error("No current race.")
+    // taking the first race from the queue and making it current
+    startNextRace() {
+        if (this.activeRace) {
+            throw new Error("Another race is already active.")
         }
 
-        this.currentRace.startRace()
+        const nextRace = this.raceQueue.shift()
+
+        if (!nextRace) return null
+
+        this.activeRace = nextRace
+        nextRace.startRace()
+
+        return this.activeRace
     }
     
     initiateRaceEnd() {
-        if (!this.currentRace) throw new Error("No active race.")
+        if (!this.activeRace) throw new Error("No active race.")
 
-        if (this.currentRace.raceStatus !== RACE_STATUS.RUNNING) {
+        if (this.activeRace.raceStatus !== RACE_STATUS.RUNNING) {
             throw new Error("Race must be running to initiate race end.")
         }
 
-        this.currentRace.changeRaceStatus(RACE_STATUS.FINISHING)
+        this.activeRace.changeRaceStatus(RACE_STATUS.FINISHING)
     }
 
     // finnishing current race and starting next one 
     endRace() {
-        if (!this.currentRace) throw new Error("No Race or Race has ended.")
+        if (!this.activeRace) throw new Error("No Race or Race has ended.")
 
-        if (this.currentRace.raceStatus != RACE_STATUS.FINISHING) return false
+        if (this.activeRace.raceStatus != RACE_STATUS.FINISHING) return false
 
-        for (const driver of this.currentRace.drivers.values()) {
+        for (const driver of this.activeRace.drivers.values()) {
             // if driver never crossed starting line 
             if (driver.currentLap !== null) {
                 return false
@@ -76,35 +89,19 @@ class RaceState {
         }
 
         // all drivers have finished or never started
-        this.currentRace.changeRaceStatus(RACE_STATUS.ENDED)
+        this.activeRace.changeRaceStatus(RACE_STATUS.ENDED)
 
-        this.passedRaces.push(this.currentRace)
+        this.passedRaces.push(this.activeRace)
 
-        this.currentRace = null
+        this.activeRace = null
 
         this.startNextRace()
 
         return true
     }
 
-    // taking the first race from the queue and making it current
-    startNextRace() {
-        if (this.currentRace) {
-            throw new Error("Current race must be finished first.")
-        }
-
-        this.currentRace = this.raceQueue.shift() ?? null
-
-        // automatically staring if the next race has drivers
-        if (this.currentRace && this.currentRace.drivers.size > 0) {
-            this.currentRace.startRace()
-        }
-
-        return this.currentRace
-    }
-
     cancelRace(raceId) {
-        if (this.currentRace?.raceId === raceId) {
+        if (this.preparingRace?.raceId === raceId) {
             return this.endNotStartedRace()
         }
 
@@ -123,34 +120,34 @@ class RaceState {
     }
 
     endNotStartedRace() {
-        if (!this.currentRace) {
+        if (!this.preparingRace) {
             return false
         }
 
-        if (this.currentRace.raceStatus != RACE_STATUS.NOT_STARTED) {
+        if (this.preparingRace.raceStatus != RACE_STATUS.NOT_STARTED) {
             return false
         }
 
-        this.currentRace.changeRaceStatus(RACE_STATUS.CANCELLED)
-        this.passedRaces.push(this.currentRace)
+        this.preparingRace.changeRaceStatus(RACE_STATUS.CANCELLED)
+        this.passedRaces.push(this.preparingRace)
 
-        this.currentRace = null
-
-        this.startNextRace()
+        this.preparingRace = null
 
         return true
     }
 
-    getRaceById(raceId) {
-        if (this.currentRace?.raceId === raceId) {
-            return this.currentRace
+    getEditableRaceById(raceId) {
+        if (this.preparingRace?.raceId === raceId) {
+            return this.preparingRace
         }
 
-        return this.raceQueue.find(race => race.raceId === raceId) ?? null
+        return this.raceQueue.find(
+            race => race.raceId === raceId
+        ) ?? null
     }
 
     addDriverToRace(raceId, carNumber, driverName) {
-        const race = this.getRaceById(raceId)
+        const race = this.getEditableRaceById(raceId)
 
         if (!race) return false
 
@@ -158,7 +155,7 @@ class RaceState {
     }
 
     removeDriverFromRace(raceId, carNumber) {
-        const race = this.getRaceById(raceId)
+        const race = this.getEditableRaceById(raceId)
 
         if (!race) return false
 
