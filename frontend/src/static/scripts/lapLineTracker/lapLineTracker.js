@@ -1,7 +1,7 @@
 import authenticate from '../auth/auth.js'
 
 import {
-
+  createTrackerView,
 } from './lapLineTrackerView.js'
 
 async function enterDesk() {
@@ -9,7 +9,7 @@ async function enterDesk() {
 
     const socket = io()
 
-    createRaceSessionsView()
+    createTrackerView()
 
     socket.on('connect', () => {
         console.log('lap line tracker connected on socket:', socket.id)
@@ -17,7 +17,7 @@ async function enterDesk() {
     })
 
     socket.on('current_info:updated', (data) => {
-
+      
     })
 }
 
