@@ -1,6 +1,6 @@
 const { raceState } = require('../structs/raceState')
 
-function getCurrentInfo() {
+function getActiveRaceInfo() {
   function mapDrivers(race) {
     return [...race.drivers.values()]
       .sort((a, b) => a.carNumber - b.carNumber)
@@ -22,7 +22,7 @@ function getCurrentInfo() {
 }
 
 function regiserLineCrossing(carNumber) {
-    raceState.activeRaceInfo.registerFinishLineCrossing(carNumber)
+    raceState.activeRace.registerFinishLineCrossing(carNumber)
 }
 
-module.exports = {getCurrentInfo, regiserLineCrossing}
+module.exports = {getActiveRaceInfo, regiserLineCrossing}
