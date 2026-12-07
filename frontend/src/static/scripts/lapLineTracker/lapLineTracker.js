@@ -2,6 +2,7 @@ import authenticate from '../auth/auth.js'
 
 import {
   createTrackerView,
+  renderActiveRaceInfo,
 } from './lapLineTrackerView.js'
 
 async function enterDesk() {
@@ -17,7 +18,8 @@ async function enterDesk() {
     })
 
     socket.on('current_info:updated', (data) => {
-      
+      console.log(data)
+      renderActiveRaceInfo(data.activeRaceInfo)
     })
 }
 

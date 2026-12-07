@@ -6,8 +6,8 @@ export function createTrackerView() {
     const dashboard = document.createElement("div")
     dashboard.classList.add("lap-line-dashboard")
     
-    const currRaceInfo = document.createElement("section")
-    currRaceInfo.classList.add("currRaceInfo")
+    const currRaceInfoTracker = document.createElement("section")
+    currRaceInfoTracker.classList.add("currRaceInfoTracker")
 
     const lapLineRegButtons = document.createElement("section")
     lapLineRegButtons.classList.add("lapLineRegButtons")
@@ -17,9 +17,27 @@ export function createTrackerView() {
     formErrMsg.classList.add("error-message")
 
     lapLineRegButtons.append(formErrMsg)
-    dashboard.append(currRaceInfo, lapLineRegButtons)
+    dashboard.append(currRaceInfoTracker, lapLineRegButtons)
     lapLineTrackersDiv.append(dashboard)
     document.body.append(lapLineTrackersDiv)
 
     return lapLineTrackersDiv
+}
+
+export function renderActiveRaceInfo(activeRaceInfo){
+    const infoWindow = document.querySelector(".currRaceInfoTracker")
+    infoWindow.replaceChildren()
+
+    console.log(activeRaceInfo)
+    if (!activeRaceInfo) return
+
+    const list = document.createElement("ul")
+    list.textContent = `Race #${activeRaceInfo.raceNumber} is going!`
+    for (const d of activeRaceInfo.drivers) {
+        const li = document.createElement("li")
+        li.textContent = `Car ${d.carNumber}: ${d.driverName}`
+        list.append(li)
+    }
+
+    infoWindow.append(list)
 }
