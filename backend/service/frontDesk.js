@@ -1,8 +1,8 @@
 const { raceState } = require('../structs/raceState')
 
 function registerDriver(carNumber, driverName) {
-  if (raceState.currentRace != null) {
-    raceState.currentRace.addDriverToRace(carNumber, driverName)
+  if (raceState.preparingRace != null) {
+    raceState.preparingRace.addDriverToRace(carNumber, driverName)
     return `driver ${driverName} added under number ${carNumber}`
   }
 
@@ -11,8 +11,8 @@ function registerDriver(carNumber, driverName) {
 }
 
 function deleteDriver(carNumber) {
-  if (raceState.currentRace != null) {
-    raceState.currentRace.removeDriverFromRace(carNumber)
+  if (raceState.preparingRace != null) {
+    raceState.preparingRace.removeDriverFromRace(carNumber)
     return `driver ${carNumber} has been removed from the current race`
   }
 
@@ -41,9 +41,9 @@ function getCurrentInfo() {
       }))
   }
 
-  const currRaceInfo = raceState.currentRace ? {
-    raceNumber: raceState.currentRace.raceNumber,
-    drivers: mapDrivers(raceState.currentRace)
+  const currRaceInfo = raceState.preparingRace ? {
+    raceNumber: raceState.preparingRace.raceNumber,
+    drivers: mapDrivers(raceState.preparingRace)
   } : null
 
   const raceQueue = raceState.raceQueue.map(race => ({
@@ -52,18 +52,14 @@ function getCurrentInfo() {
     drivers: mapDrivers(race)
   }))
 
-  const passedRaces = raceState.passedRaces.map(race => ({
-    raceNumber: race.raceNumber,
-    raceStatus: race.raceStatus,
-    drivers: mapDrivers(race)
-  }))
-  
-
   return {
     raceQueue,
-    currRaceInfo,
-    passedRaces
+    currRaceInfo
   }
 }
 
-module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentInfo, registerCurrentRace}
+function TEMPstartNextQueueRace() {
+    raceState.startNextRace()
+}
+
+module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentInfo, registerCurrentRace, TEMPstartNextQueueRace}

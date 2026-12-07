@@ -3,13 +3,13 @@ const {
   deleteDriver,
   registerNewRace,
   registerCurrentRace,
-  getCurrentInfo
+  getCurrentInfo,
+  TEMPstartNextQueueRace
 } = require('../service/frontDesk')
 
 function initFrontDeskSocket(io, socket, app) {
   const broadcastInfo = () => {
     io.to('front-desk').emit('current_info:updated', getCurrentInfo())
-    console.log(getCurrentInfo())
   }
 
   socket.emit('current_info:updated', getCurrentInfo())
@@ -39,6 +39,12 @@ function initFrontDeskSocket(io, socket, app) {
     console.log(deleteDriver(Number(carNumber)))
     broadcastInfo()
   })
+
+  socket.on('front_desk:start_next_race', () => {
+    TEMPstartNextQueueRace()
+    broadcastInfo()
+  })
+
 }
 
 module.exports = { initFrontDeskSocket }
