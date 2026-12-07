@@ -26,7 +26,7 @@ export default function createForm() {
 
     const authErrMsg = document.createElement("p")
     authErrMsg.id = "authErrMsg"
-    authErrMsg.classList.add("auth-error") 
+    authErrMsg.classList.add("auth-error")
 
     form.append(label, input, inputButton)
     authWindowDiv.appendChild(form)

@@ -1,6 +1,29 @@
 import createForm from './authView.js'
 
-export default function authenticate(accessRoute) {
+export default async function authenticate(accessRoute) {
+    const authUrl = `/auth/${encodeURIComponent(accessRoute)}`
+    // Checking of existing session
+    try {
+        const response = await fetch(authUrl, {
+            method: 'GET',
+            credentials: 'same-origin'
+        })
+
+        if (response.status === 204) {
+            return true
+        }
+
+        if (response.status === 401) {
+            return showAuthenticationForm(authUrl)
+        }
+    } catch (error) {
+        console.error(error)
+        throw new Error('Authentication server unavailable')
+    }
+    return showAuthenticationForm(authUrl)
+}
+
+function showAuthenticationForm(authUrl) {
     return new Promise((resolve) => {
         createForm()
 
@@ -13,12 +36,13 @@ export default function authenticate(accessRoute) {
             const accessKey = formData.get("accessKey")
 
             try {
-                const response = await fetch("http://localhost:8080/auth", {
+                const response = await fetch(authUrl, {
                     method: "POST",
+                    credentials: 'same-origin',
                     headers: {
                         "Content-Type": "application/json"
                     },
-                    body: JSON.stringify({ accessKey, accessRoute })
+                    body: JSON.stringify({ accessKey })
                 })
 
                 if (!response.ok) {
