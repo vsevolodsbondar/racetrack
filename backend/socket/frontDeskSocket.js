@@ -17,8 +17,6 @@ function initFrontDeskSocket(io, socket, app) {
     io.to('lap-line-tracker').emit('current_info:updated', lapLineTrackerService.getActiveRaceInfo())
   }
 
-  socket.emit('current_info:updated', getCurrentInfo())
-
   socket.on('room:joined', (room) => {
     if (room !== 'front-desk') return
 
