@@ -1,13 +1,26 @@
-//link backend for this interface
-const { doSomething } = require('../service/leaderBoard.js')
+const { getLeaderboardInfo } = require('../service/leaderboard.js')
 
+function initLeaderBoardSocket(io,socket) {
+  const broadcastInfo = () => {
+    io.to('leaderboard').emit('leaderboard_info:updated', getLeaderboardInfo())
+  }
 
-function initLeaderBoardSocket(io,socket, app) {
-  socket.on('leaderboard: button_pressed', () => {
-    const result = doSomething()
-    // socket.emit('leaderboard: button_pressed', result)
-    console.log('leaderboard button handled')
+  socket.emit('leaderboard_info:updated', getLeaderboardInfo())
+
+  socket.on('room:joined', (room) => {
+    if (room !== 'lap-line-tracker') return
+
+    socket.emit('leaderboard_info:updated', getLeaderboardInfo())
   })
-}
 
+  socket.on("lap_line_tracker:line_crossed", ({ carNumber } = {}) => {
+    const parsedCarNumber = Number(carNumber)
+
+    if (!Number.isInteger(parsedCarNumber) || parsedCarNumber < 1) {
+      return
+    }
+    broadcastInfo()
+  })
+
+}
 module.exports = { initLeaderBoardSocket }

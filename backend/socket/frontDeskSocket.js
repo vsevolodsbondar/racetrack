@@ -5,8 +5,9 @@ const {
   registerCurrentRace,
   getCurrentInfo,
   TEMPstartNextQueueRace
-} = require('../service/frontDesk')
-const lapLineTrackerService = require('../service/lapLineTracker')
+} = require('../service/frontDesk.js')
+const lapLineTrackerService = require('../service/lapLineTracker.js')
+const leaderBoardService = require('../service/leaderboard.js')
 
 function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
@@ -15,6 +16,9 @@ function initFrontDeskSocket(io, socket) {
 
   const broadcastLapLineTrackerInfo = () => {
     io.to('lap-line-tracker').emit('current_info:updated', lapLineTrackerService.getActiveRaceInfo())
+  }
+  const broadcastLeaderboardInfo = () => {
+    io.to('leaderboard').emit('leaderboard_info:updated', leaderBoardService.getLeaderboardInfo())
   }
 
   socket.emit('current_info:updated', getCurrentInfo())
@@ -49,6 +53,7 @@ function initFrontDeskSocket(io, socket) {
     TEMPstartNextQueueRace()
     broadcastInfo()
     broadcastLapLineTrackerInfo()
+    broadcastLeaderboardInfo()
   })
 
 }
