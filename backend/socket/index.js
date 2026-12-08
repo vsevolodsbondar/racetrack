@@ -5,8 +5,7 @@ const { initRaceFlagsSocket } = require('./raceFlagsSocket')
 const { initLapLineTrackerSocket } = require('./lapLineTrackerSocket')
 const { initLeaderBoardSocket } = require('./leaderBoardSocket')
 const { initNextRaceSocket } = require('./nextRaceSocket')
-const { isRunning, getRemaining } = require('../service/countdownTimer')
-const { raceState } = require('../structs/raceState')
+const { startCountdownTimer, initCountdownSocket } = require('./countdownSocket')
 
 function initSocket(server, app) {
     const io = new Server(server)
@@ -15,37 +14,10 @@ function initSocket(server, app) {
         app.set('io', io)
     }
 
-    // TIMER WITH 1 SEC TICKRATE
-    setInterval(() => {
-        try {
-            if (!isRunning()) return
-
-            const remaining = getRemaining()
-            io.to('race-countdown').emit('countdown:tick', remaining)
-
-            if (remaining === 0) {
-                raceState.initiateRaceEnd()   // RUNNING -> FINISHING, ticks stop by themselves
-                // REMEMBER TO SET RACE FLAG TO FINISH
-            }
-        } catch (error) {
-            console.error('Timer error:', error.message)
-        }
-    }, 100)
+    startCountdownTimer(io)
 
     io.on('connection', (socket) => {
         console.log('Client connected:', socket.id)
-
-        //TO START THE TIMER INSERT THIS INTO CONSOLE IN BROWSER: socket.emit('countdown:test_start')
-        socket.on('countdown:test_start', () => {
-            try {
-                if (!raceState.currentRace) raceState.initiateNewRace()
-                const race = raceState.currentRace
-                if (race.drivers.size === 0) race.addDriverToRace(1, 'Test')
-                race.startRace(60000)
-            } catch (error) {
-                console.log('test start failed:', error.message)
-            }
-        })
 
         socket.on('join_room', (room) => {
             socket.join(room)
@@ -58,6 +30,7 @@ function initSocket(server, app) {
         initLapLineTrackerSocket(io, socket, app)
         initLeaderBoardSocket(io, socket, app)
         initNextRaceSocket(io, socket, app)
+        initCountdownSocket(io, socket, app)
     })
 
     return io

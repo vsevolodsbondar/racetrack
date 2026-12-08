@@ -6,10 +6,12 @@ const {
   getCurrentInfo,
   TEMPstartNextQueueRace
 } = require('../service/frontDesk')
+const { broadcastRaceControlInfo } = require('./raceControlSocket')
 
 function initFrontDeskSocket(io, socket, app) {
   const broadcastInfo = () => {
     io.to('front-desk').emit('current_info:updated', getCurrentInfo())
+    broadcastRaceControlInfo(io) // race queue changed -> Race Control shows the new next race
   }
 
   socket.emit('current_info:updated', getCurrentInfo())
