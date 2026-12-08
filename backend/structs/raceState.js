@@ -21,33 +21,55 @@ class RaceState {
     raceQueue = []
 
     activeRace  = null // active Race obj
-    preparingRace = null // Race obj that is used in frontDesk to initiate a race
+  preparingRace = null // Race obj that is used in frontDesk to initiate a race
 
-    
+  get currentFlag() {
+    if (!this.currentRace || !this.currentRace.raceFlag) {
+      return RACE_FLAG_STATE.DANGER;
+    }
+
+    return this.currentRace.raceFlag;
+  }
+
     initiateNewRace() {
         if (this.preparingRace) {
             return this.preparingRace
         }
 
         const raceNumb = this.passedRaces.length + this.raceQueue.length + (this.activeRace ? 1 : 0) + 1
-        
-        this.preparingRace = new Race(raceNumb) 
+
+        this.preparingRace = new Race(raceNumb)
 
         return this.preparingRace
     }
 
     registerRace() {
-        if (!this.preparingRace) return false
- 
-        if (this.preparingRace.drivers.size < 2 ) {
-            return false
-        }
+           // does not push ONGOING race into queue
+           if (!this.currentRace || this.currentRace.raceStatus !== RACE_STATUS.NOT_STARTED) {
+               return false
+           }
 
-        this.raceQueue.push(this.preparingRace)
-        this.preparingRace = null
+           const validRequest = this.currentRace.drivers.size >= 2
+           if (!validRequest) {
+               return false
+           }
 
-        return true
-    }
+           this.raceQueue.push(this.currentRace)
+           this.currentRace = null
+
+           return true
+  }
+
+  // to changes mode
+  setMode(mode) {
+      if (!this.currentRace) throw new Error("No active race.")
+
+      // mode FINISH -> init race end
+      if (mode === RACE_FLAG_STATE.FINNISH) return this.initiateRaceEnd()
+
+      this.currentRace.changeFlag(mode)
+  }
+
 
     // taking the first race from the queue and making it current
     startNextRace() {
@@ -64,7 +86,7 @@ class RaceState {
 
         return this.activeRace
     }
-    
+
     initiateRaceEnd() {
         if (!this.activeRace) throw new Error("No active race.")
 
@@ -75,14 +97,14 @@ class RaceState {
         this.activeRace.changeRaceStatus(RACE_STATUS.FINISHING)
     }
 
-    // finnishing current race and starting next one 
+    // finnishing current race and starting next one
     endRace() {
         if (!this.activeRace) throw new Error("No Race or Race has ended.")
 
         if (this.activeRace.raceStatus != RACE_STATUS.FINISHING) return false
 
         for (const driver of this.activeRace.drivers.values()) {
-            // if driver never crossed starting line 
+            // if driver never crossed starting line
             if (driver.currentLap !== null) {
                 return false
             }
@@ -98,7 +120,8 @@ class RaceState {
         this.startNextRace()
 
         return true
-    }
+  }
+
 
     cancelRace(raceId) {
         if (this.preparingRace?.raceId === raceId) {
@@ -107,7 +130,7 @@ class RaceState {
 
         const raceIdx = this.raceQueue.findIndex(
             race => race.raceId === raceId
-        ) 
+        )
 
         if (raceIdx === -1) return false
         const race = this.raceQueue[raceIdx]
@@ -190,7 +213,7 @@ class Race {
         if (this.drivers.has(carNumber)) return false
         if (isNaN(carNumber) || carNumber < 1 || carNumber > 8) return false
         if (driverName.trim().length < 2) return false
-        
+
         const driver = new Driver(carNumber, driverName)
         this.drivers.set(carNumber, driver)
 
@@ -232,8 +255,15 @@ class Race {
     }
 
     changeFlag(flag) {
-        if (!Object.values(RACE_FLAG_STATE).includes(flag)) {
-            throw new Error("Invalid race flag")
+        if (this.raceStatus === RACE_STATUS.FINISHING || this.raceStatus === RACE_STATUS.ENDED) {
+            throw new Error("Finish mode can not be changed")
+        }
+        if (this.raceStatus !== RACE_STATUS.RUNNING) {
+            throw new Error("Race has not started yet")
+        }
+        const allowed = [RACE_FLAG_STATE.SAFE, RACE_FLAG_STATE.HAZARD, RACE_FLAG_STATE.DANGER]
+        if (!allowed.includes(flag)) {
+            throw new Error("Invalid race mode")
         }
 
         this.raceFlag = flag
