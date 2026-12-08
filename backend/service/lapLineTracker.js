@@ -7,9 +7,6 @@ function getActiveRaceInfo() {
       .map(d => ({
         carNumber: d.carNumber,
         driverName: d.driverName,
-        currentLap: d.currentLap ? d.currentLap : null,
-        fastestLap: d.fastestLapMs,
-        finishedAt: d.finishedAt
       }))
   }
 
