@@ -6,8 +6,9 @@ const {
 function initLapLineTrackerSocket(io,socket) {
   const broadcastInfo = () => {
     io.to('lap-line-tracker').emit('current_info:updated', getActiveRaceInfo())
-    console.log(getActiveRaceInfo())
   }
+
+  socket.emit('current_info:updated', getActiveRaceInfo())
 
   socket.on('room:joined', (room) => {
     if (room !== 'lap-line-tracker') return
@@ -22,9 +23,7 @@ function initLapLineTrackerSocket(io,socket) {
       return
     }
 
-    const result = regiserLineCrossing(parsedCarNumber)
-    console.log(result)
-
+    regiserLineCrossing(parsedCarNumber)
     broadcastInfo()
   })
 

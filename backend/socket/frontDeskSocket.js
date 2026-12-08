@@ -8,7 +8,7 @@ const {
 } = require('../service/frontDesk')
 const lapLineTrackerService = require('../service/lapLineTracker')
 
-function initFrontDeskSocket(io, socket, app) {
+function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
     io.to('front-desk').emit('current_info:updated', getCurrentInfo())
   }
@@ -17,6 +17,8 @@ function initFrontDeskSocket(io, socket, app) {
     io.to('lap-line-tracker').emit('current_info:updated', lapLineTrackerService.getActiveRaceInfo())
   }
 
+  socket.emit('current_info:updated', getCurrentInfo())
+  
   socket.on('room:joined', (room) => {
     if (room !== 'front-desk') return
 
