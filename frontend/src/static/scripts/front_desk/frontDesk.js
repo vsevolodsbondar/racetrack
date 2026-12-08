@@ -21,6 +21,7 @@ async function enterDesk() {
     })
 
     socket.on('current_info:updated', (data) => {
+        console.log(data)
         renderInfo(data.currRaceInfo, socket)
         renderDriverForms(socket, data.currRaceInfo)
         renderRaceQueue(data.raceQueue, socket)

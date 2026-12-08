@@ -6,14 +6,19 @@ const {
   getCurrentInfo,
   TEMPstartNextQueueRace
 } = require('../service/frontDesk')
+const lapLineTrackerService = require('../service/lapLineTracker')
 
-function initFrontDeskSocket(io, socket, app) {
+function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
     io.to('front-desk').emit('current_info:updated', getCurrentInfo())
   }
 
-  socket.emit('current_info:updated', getCurrentInfo())
+  const broadcastLapLineTrackerInfo = () => {
+    io.to('lap-line-tracker').emit('current_info:updated', lapLineTrackerService.getActiveRaceInfo())
+  }
 
+  socket.emit('current_info:updated', getCurrentInfo())
+  
   socket.on('room:joined', (room) => {
     if (room !== 'front-desk') return
 
@@ -43,6 +48,7 @@ function initFrontDeskSocket(io, socket, app) {
   socket.on('front_desk:start_next_race', () => {
     TEMPstartNextQueueRace()
     broadcastInfo()
+    broadcastLapLineTrackerInfo()
   })
 
 }
