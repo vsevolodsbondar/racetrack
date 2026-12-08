@@ -46,10 +46,7 @@ function initFrontDeskSocket(io, socket, app) {
   socket.on('front_desk:start_next_race', () => {
     TEMPstartNextQueueRace()
     broadcastInfo()
-<<<<<<< HEAD
     broadcastLapLineTrackerInfo()
-=======
->>>>>>> master
   })
 
 }
