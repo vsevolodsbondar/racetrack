@@ -59,7 +59,16 @@ function getCurrentInfo() {
 }
 
 function TEMPstartNextQueueRace() {
+<<<<<<< HEAD
     raceState.startNextRace()
+=======
+  try {
+    raceState.startNextRace()
+
+  } catch (error) {
+    console.log("Error in TEMPstartNextQueueRace", error)
+  }
+>>>>>>> master
 }
 
 module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentInfo, registerCurrentRace, TEMPstartNextQueueRace}
