@@ -9,16 +9,16 @@ const { broadcastRaceControlInfo } = require('./raceControlSocket')
 
 function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
-    io.to('front-desk').emit('current_info:updated', getCurrentInfo())
+    io.to('front-desk').emit('front_desk:updated', getCurrentInfo())
     broadcastRaceControlInfo(io) // race queue changed -> Race Control shows the new next race
   }
 
-  socket.emit('current_info:updated', getCurrentInfo())
+  socket.emit('front_desk:updated', getCurrentInfo())
 
   socket.on('room:joined', (room) => {
     if (room !== 'front-desk') return
 
-    socket.emit('current_info:updated', getCurrentInfo())
+    socket.emit('front_desk:updated', getCurrentInfo())
   })
 
   socket.on('front_desk:new_race_pressed', () => {

@@ -20,7 +20,7 @@ async function enterDesk() {
         socket.emit('join_room', 'front-desk')
     })
 
-    socket.on('current_info:updated', (data) => {
+    socket.on('front_desk:updated', (data) => {
         renderInfo(data.currRaceInfo, socket)
         renderDriverForms(socket, data.currRaceInfo)
         renderRaceQueue(data.raceQueue, socket)
