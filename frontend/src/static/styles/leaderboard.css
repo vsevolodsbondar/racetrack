@@ -19,3 +19,15 @@
 .flag-finnish {
     background-color: black;
 }
+
+.fastest-laps-list {
+    list-style: none;
+    padding: 0;
+}
+
+.fastest-laps-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid #ccc;
+}

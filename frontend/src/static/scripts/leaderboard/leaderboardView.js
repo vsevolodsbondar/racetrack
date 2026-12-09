@@ -98,15 +98,58 @@ export function renderActiveRaceInfo(activeRaceInfo) {
 }
 
 export function renderFastestLaps(activeRaceInfo) {
-    const fastersLapsSection = document.querySelector(".fastestLaps")
-    fastersLapsSection.replaceChildren()
+    const fastestLapsSection = document.querySelector(".fastestLaps")
+    fastestLapsSection.replaceChildren()
 
     if (!activeRaceInfo) return
 
-    const leaders = document.createElement("div")
-    leaders.textContent = "Lap records"     
+    const title = document.createElement("h2")
+    title.textContent = "Fastest laps"
 
-    fastersLapsSection.appendChild(leaders)
+    const driversList = document.createElement("ol")
+    driversList.classList.add("fastest-laps-list")
+
+    // Sort drivers by fastest lap
+    const sortedDrivers = [...activeRaceInfo.drivers].sort((a, b) => {
+        // Drivers without completed laps go to the bottom
+        if (a.fastestLap == null && b.fastestLap == null) {
+            return a.carNumber - b.carNumber
+        }
+
+        if (a.fastestLap == null) return 1
+        if (b.fastestLap == null) return -1
+
+        // Ascending order: fastest time first
+        return a.fastestLap - b.fastestLap
+    })
+
+    const indexPlaces = new Map([
+        ["0", "1st"],
+        ["1", "2nd"],
+        ["2", "3rd"],
+        ["3", "4th"],
+        ["4", "5th"],
+        ["5", "6th"],
+        ["6", "7th"],
+        ["7", "8th"],
+    ])
+    for (const [index, driver] of sortedDrivers.entries()) {
+        const li = document.createElement("li")
+
+        const driverInfo = document.createElement("span")
+        driverInfo.textContent =
+            `${indexPlaces.get(String(index))}: ${driver.driverName} - Car #${driver.carNumber}`
+
+        const lapTime = document.createElement("span")
+        lapTime.textContent = driver.fastestLap != null
+            ? formatMs(driver.fastestLap)
+            : "No completed laps"
+
+        li.append(driverInfo, lapTime)
+        driversList.append(li)
+    }
+
+    fastestLapsSection.append(title, driversList)
 }
 
 export function renderRemainingRaceTime(timeData) {
