@@ -62,7 +62,7 @@ function startRace() {
 // finish mode gets activated by BUTTON or timer being ZERO
 function finishRace() {
     raceState.initiateRaceEnd() // RUNNING -> FINISHING. throws if race is not running
-    raceState.activeRace.changeFlag(RACE_FLAG_STATE.FINNISH)
+    raceState.activeRace.changeFlag(RACE_FLAG_STATE.FINISH)
 }
 
 // One of four flag buttons
@@ -73,7 +73,7 @@ function setFlag(flag) {
         throw new Error('Flags can only be changed while the race is running.')
     }
 
-    if (flag === RACE_FLAG_STATE.FINNISH) {
+    if (flag === RACE_FLAG_STATE.FINISH) {
         finishRace()
         return
     }

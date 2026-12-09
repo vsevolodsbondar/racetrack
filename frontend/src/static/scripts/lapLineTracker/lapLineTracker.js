@@ -18,9 +18,9 @@ async function enterDesk() {
         socket.emit('join_room', 'lap-line-tracker')
     })
 
-    socket.on('current_info:updated', (data) => {
-      renderActiveRaceInfo(data.activeRaceInfo)
-      renderRegisterLineCrossBlock(socket, data.activeRaceInfo)
+    socket.on('lap_line_tracker:updated', (data) => {
+      renderActiveRaceInfo(data)
+      renderRegisterLineCrossBlock(socket, data)
     })
 }
 

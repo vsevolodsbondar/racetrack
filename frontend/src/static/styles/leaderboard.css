@@ -1,0 +1,254 @@
+.lapLineTracker {
+    width: 100%;
+    max-width: 1600px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.dashboard {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr);
+
+    grid-template-areas:
+        "drivers fastest"
+        "drivers timer"
+        "drivers flag";
+
+    gap: 18px;
+    align-items: stretch;
+}
+
+.carsAndDrivers {
+    grid-area: drivers;
+}
+
+.fastestLaps {
+    grid-area: fastest;
+}
+
+.remTime {
+    grid-area: timer;
+}
+
+.flagStatus {
+    grid-area: flag;
+}
+
+.flag_style {
+    width: 100px;
+    height: 50px;
+    border: 1px solid black;
+}
+
+.flag-safe {
+    background-color: green;
+}
+
+.flag-danger {
+    background-color: red;
+}
+
+.flag-hazard {
+    background-color: yellow;
+}
+
+.flag-finish {
+    background-color: black;
+}
+
+.fastest-laps-list {
+    list-style: none;
+    padding: 0;
+}
+
+.fastest-laps-list li {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 12px;
+    border-bottom: 1px solid #ccc;
+}
+
+.dashboard > section {
+    min-width: 0;
+    padding: 20px;
+
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.dashboard h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.lap-group {
+    padding: 14px;
+    margin-top: 12px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 9px;
+}
+
+.lap-group h3 {
+    margin: 0 0 12px;
+    font-size: 15px;
+    color: var(--accent);
+}
+
+.lap-group ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    display: grid;
+    gap: 8px;
+}
+
+.lap-group li {
+    padding: 10px 12px;
+
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    font-size: 14px;
+    color: var(--text-main);
+}
+
+.finished-group {
+    border-color: rgba(57, 201, 138, 0.35);
+}
+
+.finished-group h3 {
+    color: var(--success);
+}
+
+.fastest-laps-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    display: grid;
+    gap: 8px;
+}
+
+.fastest-laps-list li {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding: 12px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 13px;
+}
+
+.fastest-laps-list li:first-child {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+}
+
+.fastest-laps-list li span:first-child {
+    font-weight: 600;
+}
+
+.fastest-laps-list li span:last-child {
+    color: var(--accent);
+    font-weight: 700;
+    white-space: nowrap;
+    font-family: monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.remTime > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.remTime > div > div {
+    color: var(--success);
+    font-size: clamp(32px, 4vw, 48px);
+    font-family: monospace;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
+}
+
+.flagStatus > div {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+
+    color: var(--text-muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.flag_style {
+    width: 90px;
+    height: 45px;
+
+    border: 1px solid var(--border);
+    border-radius: 5px;
+}
+
+.flag-safe {
+    background: var(--success);
+}
+
+.flag-danger {
+    background: var(--danger);
+}
+
+.flag-hazard {
+    background: #f2c94c;
+}
+
+.flag-finish {
+    background:
+        repeating-conic-gradient(#fff 0% 25%, #111 0% 50%)
+        0 0 / 16px 16px;
+}
+
+@media (max-width: 900px) {
+    .dashboard {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+
+        grid-template-areas:
+            "drivers drivers"
+            "fastest timer"
+            "flag flag";
+    }
+}
+
+@media (max-width: 600px) {
+    .lapLineTracker {
+        padding: 8px;
+    }
+
+    .dashboard {
+        grid-template-columns: minmax(0, 1fr);
+
+        grid-template-areas:
+            "drivers"
+            "fastest"
+            "timer"
+            "flag";
+    }
+}

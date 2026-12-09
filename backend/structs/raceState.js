@@ -5,7 +5,7 @@ const RACE_STATUS = Object.freeze({
     NOT_STARTED: "not started", // Race announced
     CANCELLED: "cancelled", // Was created but cancelled
     RUNNING: "running", //Timer is going, laps are counted
-    FINISHING: "finnishing", //Finish mode, cars are returning, laps are still counted
+    FINISHING: "finishing", //Finish mode, cars are returning, laps are still counted
     ENDED: "ended" // Safety Official ended the session, laps are not counted
 })
 
@@ -13,7 +13,7 @@ const RACE_FLAG_STATE = Object.freeze({
     SAFE: "safe",
     HAZARD: "hazard",
     DANGER: "danger",
-    FINNISH: "finnish"
+    FINISH: "finish"
 })
 
 class RaceState {
@@ -75,7 +75,7 @@ class RaceState {
         this.activeRace.changeRaceStatus(RACE_STATUS.FINISHING)
     }
 
-    // finnishing current race and starting next one 
+    // finishing current race and starting next one 
     endRace() {
         if (!this.activeRace) throw new Error("No Race or Race has ended.")
 
@@ -275,7 +275,7 @@ class Driver {
 
     // used when race is not in FINISHING mode
     registerFinishLineCrossing(crossedAt) {
-        if (this.finishedAt !== null) return null // can't register if race was finnished by driver
+        if (this.finishedAt !== null) return null // can't register if race was finished by driver
 
         // First crossing: start lap 1
         if (this.currentLap === null) {
@@ -299,7 +299,7 @@ class Driver {
         return completedLap
     }
 
-    // used when race is in FINNISHING mode
+    // used when race is in FINISHING mode
     finishRace(crossedAt = Date.now()) {
         if (this.finishedAt !== null) return null
         if (this.currentLap === null) return null
@@ -325,7 +325,7 @@ class Driver {
 class Lap {
     lapNumber // represents number of the Lap instance
     startedAt // represents when this Lap started
-    crossedAt // represents when lap was finnished
+    crossedAt // represents when lap was finished
     durationMs // represents duration of the lap run
 
     constructor(lapNumber, startedAt) {
