@@ -2,7 +2,7 @@
 const { doSomething } = require('../service/nextRace.js')
 
 
-function initNextRaceSocket(io,socket, app) {
+function initNextRaceSocket(io,socket) {
   socket.on('next_race: button_pressed', () => {
     const result = doSomething()
     // socket.emit('next race : button_pressed', result)

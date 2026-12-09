@@ -12,7 +12,7 @@ config.duration()
 const server = http.createServer(app)
 
 //init socket server and routes
-initSocket(server, app)
+initSocket(server)
 
 const startServer = async () => {
     try {

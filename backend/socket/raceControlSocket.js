@@ -11,7 +11,7 @@ function broadcastRaceControlInfo(io) {
   io.to('race-control').emit('race_control:info_updated', getRaceControlInfo())
 }
 
-function initRaceControlSocket(io, socket, app) {
+function initRaceControlSocket(io, socket) {
   // connect new screen to racecontrol
   socket.on('join_room', (room) => {
     if (room !== 'race-control') return
