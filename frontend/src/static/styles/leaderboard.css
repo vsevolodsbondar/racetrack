@@ -1,0 +1,21 @@
+.flag_style {
+    width: 100px;
+    height: 50px;
+    border: 1px solid black;
+}
+
+.flag-safe {
+    background-color: green;
+}
+
+.flag-danger {
+    background-color: red;
+}
+
+.flag-hazard {
+    background-color: yellow;
+}
+
+.flag-finnish {
+    background-color: black;
+}

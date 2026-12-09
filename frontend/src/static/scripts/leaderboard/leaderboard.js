@@ -22,6 +22,7 @@ async function enterLeaderBoard() {
       renderActiveRaceInfo(data.activeRaceInfo)
       renderFastestLaps(data.activeRaceInfo)
       renderFlags(data.activeRaceInfo)
+      renderRemainingRaceTime()
     })
 
     socket.on('countdown:tick', (timeData) => {

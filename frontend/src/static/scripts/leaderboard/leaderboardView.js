@@ -113,8 +113,6 @@ export function renderRemainingRaceTime(timeData) {
     const remTime = document.querySelector(".remTime")
     remTime.replaceChildren()
 
-    if (!timeData) return
-
     const timeBlock = document.createElement("div")
     timeBlock.textContent = "Time left:"
 
@@ -126,18 +124,34 @@ export function renderRemainingRaceTime(timeData) {
 }
 
 export function renderFlags(activeRaceInfo) {
-    const flags = document.querySelector(".flagStatus")
-    flags.replaceChildren()
+    console.log(activeRaceInfo)
+    const flagsMap = new Map([
+        ["safe", "flag-safe"],
+        ["danger", "flag-danger"],
+        ["hazard", "flag-hazard"],
+        ["finnish", "flag-finnish"]
+    ])
+    
+    const flagStatus = document.querySelector(".flagStatus")
+    flagStatus.replaceChildren()
 
     if (!activeRaceInfo) return
 
     const flagBlock = document.createElement("div")
-    flagBlock.textContent = "Current flag:"     
+    flagBlock.textContent = `Current flag:`
+    const flag = document.createElement("div")
+    flag.classList.add("flag_style")
 
-    flags.appendChild(flagBlock)
+    flag.classList.add(flagsMap.get(activeRaceInfo.raceFlag))
+
+    flagBlock.appendChild(flag)
+    flagStatus.appendChild(flagBlock)
 }
 
 function formatMs(ms) {
+    if (!ms) {
+        return "00:00:000"
+    }  
     const totalSeconds = Math.floor(ms / 1000)
     const minutes = Math.floor(totalSeconds / 60)
     const seconds = totalSeconds % 60
