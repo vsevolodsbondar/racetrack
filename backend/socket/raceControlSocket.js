@@ -6,27 +6,26 @@ const {
 } = require('../service/raceControl.js')
 const { getCurrentInfo } = require('../service/frontDesk.js')
 
-// Sends the fresh state to every Race Control screen.
-// Also used by the timer (socket/index.js) and by the Front Desk.
+// Sends RELEVANT STATE to race control page.
 function broadcastRaceControlInfo(io) {
   io.to('race-control').emit('race_control:info_updated', getRaceControlInfo())
 }
 
 function initRaceControlSocket(io, socket, app) {
-  // a new Race Control screen gets the current state right away
+  // connect new screen to racecontrol
   socket.on('join_room', (room) => {
     if (room !== 'race-control') return
 
     socket.emit('race_control:info_updated', getRaceControlInfo())
   })
 
-  // runs a command; on error sends the message only to the sender
+  // error gets sent only to sender
   function handleCommand(command) {
     try {
       command()
 
       broadcastRaceControlInfo(io)
-      // the race queue has changed, so the Front Desk must be updated too
+      //race queue changed so frontdesk must be updated too
       io.to('front-desk').emit('current_info:updated', getCurrentInfo())
     } catch (error) {
       socket.emit('race_control:error', error.message)

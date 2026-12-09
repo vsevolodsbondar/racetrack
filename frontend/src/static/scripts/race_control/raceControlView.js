@@ -10,19 +10,13 @@ const FLAG_BUTTONS = [
 ]
 
 export function createRaceControlView() {
-    const raceControlDiv = document.createElement("div")
-    raceControlDiv.id = "raceControl"
-    raceControlDiv.classList.add("race-control")
-
     const content = document.createElement("div")
     content.id = "raceControlContent"
 
     const errorMessage = document.createElement("p")
     errorMessage.id = "raceControlError"
-    errorMessage.classList.add("error-message")
 
-    raceControlDiv.append(content, errorMessage)
-    document.body.append(raceControlDiv)
+    document.body.append(content, errorMessage)
 }
 
 // Chooses what to show depending on the race state
@@ -44,103 +38,67 @@ export function renderRaceControl(info, socket) {
 // No race on the track: show who to brief and the Start button
 function renderNextRace(content, nextRace, socket) {
     if (!nextRace) {
-        const message = document.createElement("p")
-        message.classList.add("rc-message")
-        message.textContent = "No upcoming races"
-
-        content.append(message)
+        content.textContent = "No upcoming races"
         return
     }
 
     const title = document.createElement("h2")
     title.textContent = `Next race #${nextRace.raceNumber}`
 
-    const hint = document.createElement("p")
-    hint.classList.add("rc-hint")
-    hint.textContent = "Brief the drivers, then start the race."
+    const list = document.createElement("ul")
+    for (const driver of nextRace.drivers) {
+        const item = document.createElement("li")
+        item.textContent = `Car ${driver.carNumber}: ${driver.driverName}`
+        list.append(item)
+    }
 
     const startButton = document.createElement("button")
-    startButton.classList.add("rc-big-button", "rc-start")
     startButton.textContent = "Start race"
-
     startButton.addEventListener("click", () => {
         socket.emit("race_control:start_race")
     })
 
-    content.append(title, hint, createDriversList(nextRace.drivers), startButton)
+    content.append(title, list, startButton)
 }
 
-// Race is running: timer and four flag buttons
+// if race is running show buttons for flags, current flag and timer
 function renderRunningRace(content, race, socket) {
     const title = document.createElement("h2")
     title.textContent = `Race #${race.raceNumber}`
 
     const timer = document.createElement("p")
     timer.id = "raceTimer"
-    timer.classList.add("rc-timer")
-    timer.textContent = "--:--"
 
-    const flagButtons = document.createElement("div")
-    flagButtons.classList.add("rc-flags")
+    const currentFlag = document.createElement("p")
+    currentFlag.textContent = `Current flag: ${race.raceFlag}`
+
+    content.append(title, timer, currentFlag)
 
     for (const { flag, label } of FLAG_BUTTONS) {
         const button = document.createElement("button")
-        button.classList.add("rc-flag", `rc-flag-${flag}`)
-
-        // span: so the label can have its own background (see raceControl.css)
-        const buttonLabel = document.createElement("span")
-        buttonLabel.textContent = label
-        button.append(buttonLabel)
-
-        // mark the flag that is active now
-        if (flag === race.raceFlag) {
-            button.classList.add("rc-flag-active")
-        }
-
+        button.textContent = label
         button.addEventListener("click", () => {
             socket.emit("race_control:set_flag", flag)
         })
-
-        flagButtons.append(button)
+        content.append(button)
     }
-
-    content.append(title, timer, flagButtons)
 }
 
-// Finish mode: wait for the cars, then end the session
+// Finish mode (wait for everyone to finish AND THEN END SESSION)
 function renderFinishingRace(content, race, socket) {
     const title = document.createElement("h2")
     title.textContent = `Race #${race.raceNumber} finished`
 
-    const hint = document.createElement("p")
-    hint.classList.add("rc-hint")
-    hint.textContent = "Wait until all cars are back in the pit lane, then end the session."
-
     const endButton = document.createElement("button")
-    endButton.classList.add("rc-big-button", "rc-end")
     endButton.textContent = "End session"
-
     endButton.addEventListener("click", () => {
         socket.emit("race_control:end_session")
     })
 
-    content.append(title, hint, endButton)
+    content.append(title, endButton)
 }
 
-function createDriversList(drivers) {
-    const list = document.createElement("ul")
-    list.classList.add("rc-drivers")
-
-    for (const driver of drivers) {
-        const item = document.createElement("li")
-        item.textContent = `Car ${driver.carNumber}: ${driver.driverName}`
-        list.append(item)
-    }
-
-    return list
-}
-
-// Timer exists on the screen only while the race is running
+// timer ONLY shows if the race is RUNNING
 export function renderTimer(remainingMs) {
     const timer = document.querySelector("#raceTimer")
     if (!timer) return
@@ -155,9 +113,8 @@ export function renderTimer(remainingMs) {
 export function showError(message) {
     const errorMessage = document.querySelector("#raceControlError")
     errorMessage.textContent = message
-    errorMessage.classList.add("visible")
 
     setTimeout(() => {
-        errorMessage.classList.remove("visible")
+        errorMessage.textContent = ""
     }, 2000)
 }

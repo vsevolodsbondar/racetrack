@@ -20,7 +20,7 @@ async function enterRaceControl() {
         socket.emit('join_room', 'race-control')
     })
 
-    // full state: active race, next race, flag
+    // the whole race state (active race, next race, flag)
     socket.on('race_control:info_updated', (info) => {
         renderRaceControl(info, socket)
     })
