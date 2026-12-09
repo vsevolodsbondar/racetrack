@@ -1,4 +1,4 @@
-const { getLeaderboardInfo } = require('../service/leaderboard.js')
+const { getLeaderboardInfo } = require('../service/leaderBoard.js')
 
 function initLeaderBoardSocket(io,socket) {
   const broadcastInfo = () => {

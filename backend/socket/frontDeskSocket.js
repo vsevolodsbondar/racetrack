@@ -7,11 +7,13 @@ const {
   TEMPstartNextQueueRace
 } = require('../service/frontDesk.js')
 const lapLineTrackerService = require('../service/lapLineTracker.js')
-const leaderBoardService = require('../service/leaderboard.js')
+const leaderBoardService = require('../service/leaderBoard.js')
+const { broadcastRaceControlInfo } = require('./raceControlSocket')
 
 function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
     io.to('front-desk').emit('current_info:updated', getCurrentInfo())
+    broadcastRaceControlInfo(io) // race queue changed -> Race Control shows the new next race
   }
 
   const broadcastLapLineTrackerInfo = () => {
@@ -22,7 +24,7 @@ function initFrontDeskSocket(io, socket) {
   }
 
   socket.emit('current_info:updated', getCurrentInfo())
-  
+
   socket.on('room:joined', (room) => {
     if (room !== 'front-desk') return
 
