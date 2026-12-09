@@ -9,7 +9,7 @@ const OBSERVER_KEY = process.env.OBSERVER_KEY
 const SAFETY_KEY = process.env.SAFETY_KEY
 const REDIS_URL = process.env.REDIS_URL
 const CACHING_TTL = Number(process.env.CACHING_TTL)
-// npm run dev -> 1 minute, npm start -> 10 minutes
+// npm run dev 1 min npm start 10 m
 const RACE_DURATION = process.argv.includes('--dev') ? 60000 : 600000
 
 
@@ -30,7 +30,7 @@ function duration() {
 }
 
 const redisClient = createClient({
-    url: process.env.REDIS_URL 
+    url: process.env.REDIS_URL
 })
 
 redisClient.on('error', (err) => {
@@ -51,7 +51,7 @@ module.exports = {
     SAFETY_KEY,
     OBSERVER_KEY,
     RECEPTIONIST_KEY,
-    RACE_DURATION, 
+    RACE_DURATION,
     REDIS_URL,
     CACHING_TTL,
     checkAccessKeys,
