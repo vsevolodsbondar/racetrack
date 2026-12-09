@@ -18,7 +18,7 @@ function mapDrivers(race) {
     return drivers
 }
 
-// Everything the Safety Official needs to see on the screen
+// Everything safety official needs to see on the screen
 function getRaceControlInfo() {
     const info = {
         activeRace: null, // race on the track now
@@ -48,7 +48,7 @@ function getRaceControlInfo() {
     return info
 }
 
-// "Start race" button: takes the first race from the queue and starts it
+// START RACE button. starts the first race from queue
 function startRace() {
     const race = raceState.startNextRace() // throws if another race is active
 
@@ -59,13 +59,13 @@ function startRace() {
     race.changeFlag(RACE_FLAG_STATE.SAFE)
 }
 
-// Race goes to Finish mode: by the Finish button or when the timer reaches 0
+// finish mode gets activated by BUTTON or timer being ZERO
 function finishRace() {
-    raceState.initiateRaceEnd() // RUNNING -> FINISHING, throws if race is not running
+    raceState.initiateRaceEnd() // RUNNING -> FINISHING. throws if race is not running
     raceState.activeRace.changeFlag(RACE_FLAG_STATE.FINNISH)
 }
 
-// One of the four flag buttons
+// One of four flag buttons
 function setFlag(flag) {
     const race = raceState.activeRace
 
