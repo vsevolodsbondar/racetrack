@@ -1,12 +1,12 @@
 // Same values as RACE_STATUS and RACE_FLAG_STATE in backend/structs/raceState.js
 const STATUS_RUNNING = "running"
-const STATUS_FINISHING = "finnishing"
+const STATUS_FINISHING = "finishing"
 
 const FLAG_BUTTONS = [
     { flag: "safe", label: "Safe" },
     { flag: "hazard", label: "Hazard" },
     { flag: "danger", label: "Danger" },
-    { flag: "finnish", label: "Finish" }
+    { flag: "finish", label: "Finish" }
 ]
 
 export function createRaceControlView() {

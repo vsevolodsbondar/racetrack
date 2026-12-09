@@ -166,15 +166,14 @@ export function renderRemainingRaceTime(timeData) {
     remTime.appendChild(timeBlock)
 }
 
-export function renderFlags(activeRaceInfo) {
-    console.log(activeRaceInfo)
-    const flagsMap = new Map([
-        ["safe", "flag-safe"],
-        ["danger", "flag-danger"],
-        ["hazard", "flag-hazard"],
-        ["finnish", "flag-finnish"]
-    ])
-    
+const flagsMap = new Map([
+    ["safe", "flag-safe"],
+    ["danger", "flag-danger"],
+    ["hazard", "flag-hazard"],
+    ["finish", "flag-finish"]
+])
+
+export function renderFlags(activeRaceInfo) {    
     const flagStatus = document.querySelector(".flagStatus")
     flagStatus.replaceChildren()
 
