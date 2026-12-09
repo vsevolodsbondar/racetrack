@@ -3,24 +3,14 @@ const {
   deleteDriver,
   registerNewRace,
   registerCurrentRace,
-  getCurrentInfo,
-  TEMPstartNextQueueRace
+  getCurrentInfo
 } = require('../service/frontDesk.js')
-const lapLineTrackerService = require('../service/lapLineTracker.js')
-const leaderBoardService = require('../service/leaderBoard.js')
 const { broadcastRaceControlInfo } = require('./raceControlSocket')
 
 function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
     io.to('front-desk').emit('current_info:updated', getCurrentInfo())
     broadcastRaceControlInfo(io) // race queue changed -> Race Control shows the new next race
-  }
-
-  const broadcastLapLineTrackerInfo = () => {
-    io.to('lap-line-tracker').emit('current_info:updated', lapLineTrackerService.getActiveRaceInfo())
-  }
-  const broadcastLeaderboardInfo = () => {
-    io.to('leaderboard').emit('leaderboard_info:updated', leaderBoardService.getLeaderboardInfo())
   }
 
   socket.emit('current_info:updated', getCurrentInfo())
@@ -50,14 +40,6 @@ function initFrontDeskSocket(io, socket) {
     console.log(deleteDriver(Number(carNumber)))
     broadcastInfo()
   })
-
-  socket.on('front_desk:start_next_race', () => {
-    TEMPstartNextQueueRace()
-    broadcastInfo()
-    broadcastLapLineTrackerInfo()
-    broadcastLeaderboardInfo()
-  })
-
 }
 
 module.exports = { initFrontDeskSocket }

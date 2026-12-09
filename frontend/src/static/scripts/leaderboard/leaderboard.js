@@ -27,7 +27,6 @@ async function enterLeaderBoard() {
     socket.on('countdown:tick', (timeData) => {
       renderRemainingRaceTime(timeData)
     })
-
 }
 
 enterLeaderBoard()

@@ -2,10 +2,14 @@ const {
   regiserLineCrossing,
   getActiveRaceInfo
 } = require('../service/lapLineTracker.js')
+const leaderBoardService = require('../service/leaderBoard.js')
 
 function initLapLineTrackerSocket(io,socket) {
   const broadcastInfo = () => {
     io.to('lap-line-tracker').emit('current_info:updated', getActiveRaceInfo())
+  }
+  const broadcastLeaderboardInfo = () => {
+    io.to('leaderboard').emit('leaderboard_info:updated', leaderBoardService.getLeaderboardInfo())
   }
 
   socket.emit('current_info:updated', getActiveRaceInfo())
@@ -25,6 +29,7 @@ function initLapLineTrackerSocket(io,socket) {
 
     regiserLineCrossing(parsedCarNumber)
     broadcastInfo()
+    broadcastLeaderboardInfo()
   })
 
 }

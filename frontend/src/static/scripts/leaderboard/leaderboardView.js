@@ -109,29 +109,20 @@ export function renderFastestLaps(activeRaceInfo) {
     fastersLapsSection.appendChild(leaders)
 }
 
-export function renderRemainingRaceTime(activeRaceInfo) {
+export function renderRemainingRaceTime(timeData) {
     const remTime = document.querySelector(".remTime")
     remTime.replaceChildren()
 
-    if (!activeRaceInfo) return
+    if (!timeData) return
 
     const timeBlock = document.createElement("div")
     timeBlock.textContent = "Time left:"
 
     const countdownTimer = document.createElement("div")
-    countdownTimer
+    countdownTimer.textContent = formatMs(timeData)
 
+    timeBlock.appendChild(countdownTimer)
     remTime.appendChild(timeBlock)
-
-    const ms = remain % 1000
-    const totalSec = Math.floor(remain / 1000)
-    const min = Math.floor(totalSec / 60)
-    const sec = totalSec % 60
-
-    countdownDiv.textContent =
-        `${String(min).padStart(2, "0")}:` +
-        `${String(sec).padStart(2, "0")}:` +
-        `${String(ms).padStart(3, "0")}`
 }
 
 export function renderFlags(activeRaceInfo) {
@@ -148,7 +139,6 @@ export function renderFlags(activeRaceInfo) {
 
 function formatMs(ms) {
     const totalSeconds = Math.floor(ms / 1000)
-    console.log(totalSeconds)
     const minutes = Math.floor(totalSeconds / 60)
     const seconds = totalSeconds % 60
     const miliscds = ms % 1000
