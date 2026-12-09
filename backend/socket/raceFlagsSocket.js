@@ -2,7 +2,7 @@
 const { doSomething } = require('../service/raceFlags.js')
 
 
-function initRaceFlagsSocket(io,socket, app) {
+function initRaceFlagsSocket(io,socket) {
   socket.on('race_flags: button_pressed', () => {
     const result = doSomething()
     // socket.emit('race_flags: button_pressed', result)
