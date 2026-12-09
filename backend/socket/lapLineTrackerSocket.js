@@ -1,13 +1,31 @@
-//link backend for this interface
-const { doSomething } = require('../service/lapLineTracker.js')
+const {
+  regiserLineCrossing,
+  getActiveRaceInfo
+} = require('../service/lapLineTracker.js')
 
+function initLapLineTrackerSocket(io,socket) {
+  const broadcastInfo = () => {
+    io.to('lap-line-tracker').emit('current_info:updated', getActiveRaceInfo())
+  }
 
-function initLapLineTrackerSocket(io,socket, app) {
-  socket.on('lap_line_tracker: button_pressed', () => {
-    const result = doSomething()
-    // socket.emit('lap_line_tracker: button_pressed', result)
-    console.log('lap line button handled')
+  socket.emit('current_info:updated', getActiveRaceInfo())
+
+  socket.on('room:joined', (room) => {
+    if (room !== 'lap-line-tracker') return
+
+    socket.emit('current_info:updated', getActiveRaceInfo())
   })
-}
 
+  socket.on("lap_line_tracker:line_crossed", ({ carNumber } = {}) => {
+    const parsedCarNumber = Number(carNumber)
+
+    if (!Number.isInteger(parsedCarNumber) || parsedCarNumber < 1) {
+      return
+    }
+
+    regiserLineCrossing(parsedCarNumber)
+    broadcastInfo()
+  })
+
+}
 module.exports = { initLapLineTrackerSocket }

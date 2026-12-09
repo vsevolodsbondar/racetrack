@@ -1,10 +1,10 @@
 const { raceState, RACE_STATUS, RACE_FLAG_STATE } = require('../structs/raceState')
 
-// Turns a Race object into plain data that can be sent through the socket
+// uwrap race object to send it through WS
 function mapDrivers(race) {
     const drivers = []
 
-    // take only the car number and the name of every driver
+    // take only car number and every driver name
     for (const driver of race.drivers.values()) {
         drivers.push({
             carNumber: driver.carNumber,
@@ -12,7 +12,7 @@ function mapDrivers(race) {
         })
     }
 
-    // sort by car number: 1, 2, 3...
+    // sort by car number 1, 2, 3...
     drivers.sort((a, b) => a.carNumber - b.carNumber)
 
     return drivers

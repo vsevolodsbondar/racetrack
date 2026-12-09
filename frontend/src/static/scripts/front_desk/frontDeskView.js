@@ -124,7 +124,7 @@ export function createDriverRegistrationForm(socket, drivers) {
     regDriver.textContent = "Add Driver"
 
     regDriver.addEventListener('click', () => {
-        if (nameInput.value.trim() === "") {
+        if (nameInput.value.trim() === "" || nameInput.value.trim().length < 2) {
             showError("Invalid driver name!")
             return
         }
