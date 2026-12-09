@@ -7,7 +7,7 @@ const {
   TEMPstartNextQueueRace
 } = require('../service/frontDesk.js')
 const lapLineTrackerService = require('../service/lapLineTracker.js')
-const leaderBoardService = require('../service/leaderboard.js')
+const leaderBoardService = require('../service/leaderBoard.js')
 const { broadcastRaceControlInfo } = require('./raceControlSocket')
 
 function initFrontDeskSocket(io, socket) {
