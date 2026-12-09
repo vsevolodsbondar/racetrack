@@ -5,15 +5,10 @@ const { initRaceFlagsSocket } = require('./raceFlagsSocket')
 const { initLapLineTrackerSocket } = require('./lapLineTrackerSocket')
 const { initLeaderBoardSocket } = require('./leaderBoardSocket')
 const { initNextRaceSocket } = require('./nextRaceSocket')
-const { startCountdownTimer, initCountdownSocket } = require('./countdownSocket')
+const { startCountdownTimer } = require('./countdownSocket')
 
-function initSocket(server, app) {
+function initSocket(server) {
     const io = new Server(server)
-
-    if (app) {
-        app.set('io', io)
-    }
-
     startCountdownTimer(io)
 
     io.on('connection', (socket) => {
@@ -24,13 +19,12 @@ function initSocket(server, app) {
             socket.emit('room:joined', room) // to immediately send some info on connection
         })
 
-        initFrontDeskSocket(io, socket, app)
-        initRaceControlSocket(io, socket, app)
-        initRaceFlagsSocket(io, socket, app)
-        initLapLineTrackerSocket(io, socket, app)
-        initLeaderBoardSocket(io, socket, app)
-        initNextRaceSocket(io, socket, app)
-        initCountdownSocket(io, socket, app)
+        initFrontDeskSocket(io, socket)
+        initRaceControlSocket(io, socket)
+        initRaceFlagsSocket(io, socket)
+        initLapLineTrackerSocket(io, socket)
+        initLeaderBoardSocket(io, socket)
+        initNextRaceSocket(io, socket)
     })
 
     return io

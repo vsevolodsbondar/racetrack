@@ -1,10 +1,9 @@
 const { isRunning, getRemaining } = require('../service/countdownTimer')
-const { raceState } = require('../structs/raceState')
 const { finishRace } = require('../service/raceControl')
 const { broadcastRaceControlInfo } = require('./raceControlSocket')
 
 // rooms that show the remaining time
-const TIMER_ROOMS = ['race-countdown', 'race-control']
+const TIMER_ROOMS = ['race-countdown', 'race-control', 'leaderboard']
 
 // One timer for the whole server: every 100 ms sends the remaining time
 function startCountdownTimer(io) {
@@ -25,18 +24,4 @@ function startCountdownTimer(io) {
     }, 100)
 }
 
-function initCountdownSocket(io, socket, app) {
-    //TO START THE TIMER INSERT THIS INTO CONSOLE IN BROWSER: socket.emit('countdown:test_start')
-    socket.on('countdown:test_start', () => {
-        try {
-            if (!raceState.currentRace) raceState.initiateNewRace()
-            const race = raceState.currentRace
-            if (race.drivers.size === 0) race.addDriverToRace(1, 'Test')
-            race.startRace(60000)
-        } catch (error) {
-            console.log('test start failed:', error.message)
-        }
-    })
-}
-
-module.exports = { startCountdownTimer, initCountdownSocket }
+module.exports = { startCountdownTimer }
