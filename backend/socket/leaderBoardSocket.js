@@ -1,5 +1,6 @@
 const { getLeaderboardInfo } = require('../service/leaderboard.js')
 
+
 function initLeaderBoardSocket(io,socket) {
   const broadcastInfo = () => {
     io.to('leaderboard').emit('leaderboard_info:updated', getLeaderboardInfo())
@@ -21,6 +22,5 @@ function initLeaderBoardSocket(io,socket) {
     }
     broadcastInfo()
   })
-
 }
 module.exports = { initLeaderBoardSocket }
