@@ -232,6 +232,11 @@
     padding: 3px 0;
 }
 
+.disabled_button {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
 /* FULLSCREEN */
 
 .front-desk:fullscreen {
