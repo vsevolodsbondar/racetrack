@@ -1,0 +1,230 @@
+/* HEADER */
+.lap_line_title {
+    text-align: center;
+}
+
+#lapLineTrackersDiv {
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.lap-line-dashboard {
+    display: grid;
+    grid-template-columns: minmax(260px, 0.8fr) minmax(0, 1.5fr);
+
+    grid-template-areas:
+        "race-info controls";
+
+    gap: 20px;
+    align-items: start;
+}
+
+.currRaceInfoTracker {
+    grid-area: race-info;
+}
+
+.lapLineRegButtons {
+    grid-area: controls;
+}
+
+.lap-line-dashboard > section {
+    min-width: 0;
+    padding: 22px;
+
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.lap-line-dashboard h2 {
+    margin: 0 0 18px;
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--text-main);
+}
+
+.currRaceInfoTracker ul {
+    display: grid;
+    gap: 10px;
+
+    list-style: none;
+    padding: 0;
+    margin: 15px 0 0;
+}
+
+.currRaceInfoTracker li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+
+    padding: 12px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 14px;
+    font-weight: 500;
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.currRaceInfoTracker li:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+}
+
+.panel-subtitle {
+    margin: -10px 0 15px;
+    color: var(--text-muted);
+    font-size: 13px;
+}
+
+.car-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    min-width: 36px;
+    height: 36px;
+
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    color: var(--accent);
+    font-weight: 800;
+}
+
+.lapLineRegButtons {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-content: start;
+    gap: 14px;
+}
+
+.lapLineRegButtons h2,
+.lapLineRegButtons .error-message,
+.lapLineRegButtons > .panel-subtitle,
+.lapLineRegButtons > .empty-state {
+    grid-column: 1 / -1;
+}
+
+.line-cross-driver {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+
+    padding: 18px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+
+    transition: border-color 0.2s, background 0.2s;
+}
+
+.line-cross-driver:hover {
+    border-color: var(--accent);
+    background: var(--bg-hover);
+}
+
+.driver-ident {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.driver-ident .car-number-badge {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+
+    width: 44px;
+    height: 44px;
+
+    border-radius: 8px;
+    background: var(--bg-main);
+    border: 1px solid var(--border);
+
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 800;
+}
+
+.driver-ident .driver-name {
+    color: var(--text-main);
+    font-size: 15px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+.line-cross-button {
+    width: 100%;
+    min-height: 55px;
+    margin: 0;
+
+    border: none;
+    border-radius: 8px;
+
+    background: var(--accent);
+    color: white;
+
+    font-size: 14px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+
+    transition: background 0.2s, transform 0.15s;
+}
+
+.line-cross-button:hover {
+    background: var(--accent-hover);
+    border-color: transparent;
+}
+
+.line-cross-button:active {
+    transform: scale(0.97);
+}
+
+.line-cross-button:disabled {
+    background: var(--bg-hover);
+    color: var(--text-muted);
+    border: 1px solid var(--border);
+    cursor: not-allowed;
+    transform: none;
+}
+
+@media (max-width: 850px) {
+    .lap-line-dashboard {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "race-info"
+            "controls";
+    }
+}
+
+@media (max-width: 550px) {
+    #lapLineTrackersDiv {
+        padding: 8px;
+    }
+
+    .lap-line-dashboard {
+        gap: 12px;
+    }
+
+    .lap-line-dashboard > section {
+        padding: 15px;
+    }
+
+    .lapLineRegButtons {
+        grid-template-columns: minmax(0, 1fr);
+    }
+
+    .line-cross-button {
+        min-height: 60px;
+        font-size: 15px;
+    }
+}

@@ -119,14 +119,27 @@ export function createDriverRegistrationForm(socket, drivers) {
             carSelect.append(option)
         }
     }
-
+    
     const regDriver = document.createElement("button")
     regDriver.textContent = "Add Driver"
+    if (occupiedNumbers.length == 8 ) {
+        regDriver.disabled
+        regDriver.classList.add("disabled_button")
+    }
+    regDriver.disabled = occupiedNumbers.length = 8
 
     regDriver.addEventListener('click', () => {
         if (nameInput.value.trim() === "" || nameInput.value.trim().length < 2) {
             showError("Invalid driver name!")
             return
+        }
+
+        const currDrivers = drivers.map(driver => driver.driverName) 
+        for (const dName of currDrivers) {
+            if (dName === nameInput.value.trim()) {
+                showError("This driver name already used!")
+                return
+            }
         }
 
         socket.emit('front_desk:racer_registration_pressed', {
@@ -207,7 +220,7 @@ export function renderDriverForms(socket, currRaceInfo) {
     }
 }
 
-export function renderRaceQueue(raceQueue, socket) {
+export function renderRaceQueue(raceQueue) {
     document.querySelector(".raceQueueDiv")?.remove()
 
     const raceQueueDiv = document.createElement("section")
