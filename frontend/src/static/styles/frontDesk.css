@@ -8,7 +8,9 @@
 }
 
 /* HEADER */
-.front_desk_title {
+.front_desk_title,
+.lap_line_title,
+.leaderboard_title {
     text-align: center;
 }
 

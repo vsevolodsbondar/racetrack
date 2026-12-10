@@ -1,3 +1,8 @@
+/* HEADER */
+.lap_line_title {
+    text-align: center;
+}
+
 #lapLineTrackersDiv {
     width: 100%;
     max-width: 1500px;
