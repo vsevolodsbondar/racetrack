@@ -4,20 +4,21 @@ export function createLeaderboardView() {
     lapLineTrackersDiv.classList.add("lapLineTracker")
 
     const dashboard = document.createElement("div")
-    dashboard.classList.add("lap-line-dashboard")
+    dashboard.classList.add("dashboard")
     
-    const currRaceInfoTracker = document.createElement("section")
-    currRaceInfoTracker.classList.add("currRaceInfoTracker")
+    const carsAndDrivers = document.createElement("section")
+    carsAndDrivers.classList.add("carsAndDrivers")
 
-    const lapLineRegButtons = document.createElement("section")
-    lapLineRegButtons.classList.add("lapLineRegButtons")
+    const fastestLaps = document.createElement("section")
+    fastestLaps.classList.add("fastestLaps")
 
-    const formErrMsg = document.createElement("p")
-    formErrMsg.id = "formErrMsg"
-    formErrMsg.classList.add("error-message")
+    const remTime = document.createElement("section")
+    remTime.classList.add("remTime")
 
-    lapLineRegButtons.append(formErrMsg)
-    dashboard.append(currRaceInfoTracker, lapLineRegButtons)
+    const flagStatus = document.createElement("section")
+    flagStatus.classList.add("flagStatus")
+
+    dashboard.append(carsAndDrivers, fastestLaps, remTime, flagStatus)
     lapLineTrackersDiv.append(dashboard)
     document.body.append(lapLineTrackersDiv)
 
@@ -25,7 +26,7 @@ export function createLeaderboardView() {
 }
 
 export function renderActiveRaceInfo(activeRaceInfo) {
-    const infoWindow = document.querySelector(".currRaceInfoTracker")
+    const infoWindow = document.querySelector(".carsAndDrivers")
     infoWindow.replaceChildren()
 
     if (!activeRaceInfo) return
@@ -96,9 +97,104 @@ export function renderActiveRaceInfo(activeRaceInfo) {
     }
 }
 
+export function renderFastestLaps(activeRaceInfo) {
+    const fastestLapsSection = document.querySelector(".fastestLaps")
+    fastestLapsSection.replaceChildren()
+
+    if (!activeRaceInfo) return
+
+    const title = document.createElement("h2")
+    title.textContent = "Fastest laps"
+
+    const driversList = document.createElement("ol")
+    driversList.classList.add("fastest-laps-list")
+
+    // Sort drivers by fastest lap
+    const sortedDrivers = [...activeRaceInfo.drivers].sort((a, b) => {
+        // Drivers without completed laps go to the bottom
+        if (a.fastestLap == null && b.fastestLap == null) {
+            return a.carNumber - b.carNumber
+        }
+
+        if (a.fastestLap == null) return 1
+        if (b.fastestLap == null) return -1
+
+        // Ascending order: fastest time first
+        return a.fastestLap - b.fastestLap
+    })
+
+    const indexPlaces = new Map([
+        ["0", "1st"],
+        ["1", "2nd"],
+        ["2", "3rd"],
+        ["3", "4th"],
+        ["4", "5th"],
+        ["5", "6th"],
+        ["6", "7th"],
+        ["7", "8th"],
+    ])
+    for (const [index, driver] of sortedDrivers.entries()) {
+        const li = document.createElement("li")
+
+        const driverInfo = document.createElement("span")
+        driverInfo.textContent =
+            `${indexPlaces.get(String(index))}: ${driver.driverName} - Car #${driver.carNumber}`
+
+        const lapTime = document.createElement("span")
+        lapTime.textContent = driver.fastestLap != null
+            ? formatMs(driver.fastestLap)
+            : "No completed laps"
+
+        li.append(driverInfo, lapTime)
+        driversList.append(li)
+    }
+
+    fastestLapsSection.append(title, driversList)
+}
+
+export function renderRemainingRaceTime(timeData) {
+    const remTime = document.querySelector(".remTime")
+    remTime.replaceChildren()
+
+    const timeBlock = document.createElement("div")
+    timeBlock.textContent = "Time left:"
+
+    const countdownTimer = document.createElement("div")
+    countdownTimer.textContent = formatMs(timeData)
+
+    timeBlock.appendChild(countdownTimer)
+    remTime.appendChild(timeBlock)
+}
+
+const flagsMap = new Map([
+    ["safe", "flag-safe"],
+    ["danger", "flag-danger"],
+    ["hazard", "flag-hazard"],
+    ["finish", "flag-finish"]
+])
+
+export function renderFlags(activeRaceInfo) {    
+    const flagStatus = document.querySelector(".flagStatus")
+    flagStatus.replaceChildren()
+
+    if (!activeRaceInfo) return
+
+    const flagBlock = document.createElement("div")
+    flagBlock.textContent = `Current flag:`
+    const flag = document.createElement("div")
+    flag.classList.add("flag_style")
+
+    flag.classList.add(flagsMap.get(activeRaceInfo.raceFlag))
+
+    flagBlock.appendChild(flag)
+    flagStatus.appendChild(flagBlock)
+}
+
 function formatMs(ms) {
+    if (!ms) {
+        return "00:00:000"
+    }  
     const totalSeconds = Math.floor(ms / 1000)
-    console.log(totalSeconds)
     const minutes = Math.floor(totalSeconds / 60)
     const seconds = totalSeconds % 60
     const miliscds = ms % 1000

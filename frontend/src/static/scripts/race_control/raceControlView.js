@@ -1,0 +1,120 @@
+// Same values as RACE_STATUS and RACE_FLAG_STATE in backend/structs/raceState.js
+const STATUS_RUNNING = "running"
+const STATUS_FINISHING = "finishing"
+
+const FLAG_BUTTONS = [
+    { flag: "safe", label: "Safe" },
+    { flag: "hazard", label: "Hazard" },
+    { flag: "danger", label: "Danger" },
+    { flag: "finish", label: "Finish" }
+]
+
+export function createRaceControlView() {
+    const content = document.createElement("div")
+    content.id = "raceControlContent"
+
+    const errorMessage = document.createElement("p")
+    errorMessage.id = "raceControlError"
+
+    document.body.append(content, errorMessage)
+}
+
+// Chooses what to show depending on the race state
+export function renderRaceControl(info, socket) {
+    const content = document.querySelector("#raceControlContent")
+    content.replaceChildren()
+
+    const race = info.activeRace
+
+    if (!race) {
+        renderNextRace(content, info.nextRace, socket)
+    } else if (race.raceStatus === STATUS_RUNNING) {
+        renderRunningRace(content, race, socket)
+    } else if (race.raceStatus === STATUS_FINISHING) {
+        renderFinishingRace(content, race, socket)
+    }
+}
+
+// No race on the track: show who to brief and the Start button
+function renderNextRace(content, nextRace, socket) {
+    if (!nextRace) {
+        content.textContent = "No upcoming races"
+        return
+    }
+
+    const title = document.createElement("h2")
+    title.textContent = `Next race #${nextRace.raceNumber}`
+
+    const list = document.createElement("ul")
+    for (const driver of nextRace.drivers) {
+        const item = document.createElement("li")
+        item.textContent = `Car ${driver.carNumber}: ${driver.driverName}`
+        list.append(item)
+    }
+
+    const startButton = document.createElement("button")
+    startButton.textContent = "Start race"
+    startButton.addEventListener("click", () => {
+        socket.emit("race_control:start_race")
+    })
+
+    content.append(title, list, startButton)
+}
+
+// if race is running show buttons for flags, current flag and timer
+function renderRunningRace(content, race, socket) {
+    const title = document.createElement("h2")
+    title.textContent = `Race #${race.raceNumber}`
+
+    const timer = document.createElement("p")
+    timer.id = "raceTimer"
+
+    const currentFlag = document.createElement("p")
+    currentFlag.textContent = `Current flag: ${race.raceFlag}`
+
+    content.append(title, timer, currentFlag)
+
+    for (const { flag, label } of FLAG_BUTTONS) {
+        const button = document.createElement("button")
+        button.textContent = label
+        button.addEventListener("click", () => {
+            socket.emit("race_control:set_flag", flag)
+        })
+        content.append(button)
+    }
+}
+
+// Finish mode (wait for everyone to finish AND THEN END SESSION)
+function renderFinishingRace(content, race, socket) {
+    const title = document.createElement("h2")
+    title.textContent = `Race #${race.raceNumber} finished`
+
+    const endButton = document.createElement("button")
+    endButton.textContent = "End session"
+    endButton.addEventListener("click", () => {
+        socket.emit("race_control:end_session")
+    })
+
+    content.append(title, endButton)
+}
+
+// timer ONLY shows if the race is RUNNING
+export function renderTimer(remainingMs) {
+    const timer = document.querySelector("#raceTimer")
+    if (!timer) return
+
+    const totalSeconds = Math.ceil(remainingMs / 1000)
+    const minutes = Math.floor(totalSeconds / 60)
+    const seconds = totalSeconds % 60
+
+    timer.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`
+}
+
+export function showError(message) {
+    const errorMessage = document.querySelector("#raceControlError")
+    errorMessage.textContent = message
+
+    setTimeout(() => {
+        errorMessage.textContent = ""
+    }, 2000)
+}

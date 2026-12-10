@@ -15,7 +15,8 @@ function getLeaderboardInfo() {
 
   const activeRaceInfo = raceState.activeRace ? {
     raceNumber: raceState.activeRace.raceNumber,
-    drivers: mapDrivers(raceState.activeRace)
+    raceFlag: raceState.activeRace.raceFlag,
+    drivers: mapDrivers(raceState.activeRace),
   } : null
   
     return {
