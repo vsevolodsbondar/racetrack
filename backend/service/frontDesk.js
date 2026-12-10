@@ -2,8 +2,7 @@ const { raceState } = require('../structs/raceState')
 
 function registerDriver(carNumber, driverName) {
   if (raceState.preparingRace != null) {
-    raceState.preparingRace.addDriverToRace(carNumber, driverName)
-    return `driver ${driverName} added under number ${carNumber}`
+    return raceState.preparingRace.addDriverToRace(carNumber, driverName)
   }
 
   console.log('NO CURRENT RACE')

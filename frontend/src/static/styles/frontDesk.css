@@ -8,7 +8,9 @@
 }
 
 /* HEADER */
-.front_desk_title {
+.front_desk_title,
+.lap_line_title,
+.leaderboard_title {
     text-align: center;
 }
 
@@ -228,6 +230,11 @@
 
 .drivers-list li {
     padding: 3px 0;
+}
+
+.disabled_button {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 /* FULLSCREEN */
