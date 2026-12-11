@@ -17,15 +17,19 @@ export function renderNextRace(nextRaceInfo) {
     const infoWindow = document.querySelector(".nextRaceDiv .carsAndDrivers")
     infoWindow.replaceChildren()
 
-    if (!nextRaceInfo) return
-
     const title = document.createElement("h2")
     title.classList.add("next-race-title")
 
+    if (!nextRaceInfo || nextRaceInfo.length === 0) {
+        title.textContent = "No scheduled races yet."
+        infoWindow.appendChild(title)
+        return
+    }
+
     title.append(
-        `Race #${nextRaceInfo.raceNumber} is next!`,
+        `Race #${nextRaceInfo.raceNumber} is about to start!`,
         document.createElement("br"),
-        "Drivers, get ready!"
+        "Drivers, proceed to the paddock!"
     )
 
     const driverList = document.createElement("ul")

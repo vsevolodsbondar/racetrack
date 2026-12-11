@@ -5,6 +5,7 @@ const {
   endSession
 } = require('../service/raceControl.js')
 const { getCurrentInfo } = require('../service/frontDesk.js')
+const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
 
 // Sends RELEVANT STATE to race control page.
 function broadcastRaceControlInfo(io) {
@@ -34,6 +35,7 @@ function initRaceControlSocket(io, socket) {
 
   socket.on('race_control:start_race', () => {
     handleCommand(() => startRace())
+    broadcastNextRaceInfo(io)
   })
 
   socket.on('race_control:set_flag', (flag) => {
@@ -42,6 +44,7 @@ function initRaceControlSocket(io, socket) {
 
   socket.on('race_control:end_session', () => {
     handleCommand(() => endSession())
+    broadcastNextRaceInfo(io)
   })
 }
 

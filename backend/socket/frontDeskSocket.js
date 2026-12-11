@@ -6,10 +6,15 @@ const {
   getCurrentInfo
 } = require('../service/frontDesk.js')
 const { broadcastRaceControlInfo } = require('./raceControlSocket')
+const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
+
+function broadcastFrontDeskInfo(io) {
+  io.to('front-desk').emit('front_desk:updated', getCurrentInfo())
+}
 
 function initFrontDeskSocket(io, socket) {
   const broadcastInfo = () => {
-    io.to('front-desk').emit('front_desk:updated', getCurrentInfo())
+    broadcastFrontDeskInfo(io)
     broadcastRaceControlInfo(io) // race queue changed -> Race Control shows the new next race
   }
 
@@ -29,6 +34,7 @@ function initFrontDeskSocket(io, socket) {
   socket.on('front_desk:register_race_pressed', () => {
     registerCurrentRace()
     broadcastInfo()
+    broadcastNextRaceInfo(io)
   })
 
   socket.on('front_desk:racer_registration_pressed', ({ carNumber, name }) => {
@@ -42,4 +48,4 @@ function initFrontDeskSocket(io, socket) {
   })
 }
 
-module.exports = { initFrontDeskSocket }
+module.exports = { initFrontDeskSocket, broadcastFrontDeskInfo }
