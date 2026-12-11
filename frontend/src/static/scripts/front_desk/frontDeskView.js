@@ -126,7 +126,6 @@ export function createDriverRegistrationForm(socket, drivers) {
         regDriver.disabled
         regDriver.classList.add("disabled_button")
     }
-    regDriver.disabled = occupiedNumbers.length = 8
 
     regDriver.addEventListener('click', () => {
         if (nameInput.value.trim() === "" || nameInput.value.trim().length < 2) {

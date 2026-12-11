@@ -1,0 +1,74 @@
+/* HEADER */
+.next_race_title {
+    text-align: center;
+}
+
+
+/* NEXT RACE */
+.nextRaceDiv {
+    width: 100%;
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 15px;
+}
+
+.nextRaceDashboard {
+    width: 100%;
+}
+
+.nextRaceDashboard > section {
+    padding: 24px;
+
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.next-race-title {
+    margin: 0 0 20px;
+
+    text-align: center;
+    font-size: 24px;
+    font-weight: 700;
+    line-height: 1.5;
+
+    color: var(--text-main);
+}
+
+.next-race-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.next-race-driver {
+    padding: 14px 16px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-main);
+}
+
+@media (max-width: 600px) {
+    .nextRaceDiv {
+        padding: 8px;
+    }
+
+    .nextRaceDashboard > section {
+        padding: 16px;
+    }
+
+    .next-race-list {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}

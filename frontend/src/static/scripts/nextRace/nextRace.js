@@ -1,15 +1,21 @@
-//socket created
+import {
+  createNextRaceView,
+  renderNextRace,
+} from './nextRaceView.js'
 
-const smth = document.createElement("div")
-smth.textContent = "Do SOMETHING"
-smth.addEventListener('click', () => {
-  socket.emit('next_race: button_pressed')
-})
-document.body.append(smth)
+async function enterNextRace() {
+    const socket = io()
 
-const socket = io()
+    createNextRaceView()
 
-socket.on('connect', () => {
-    console.log('next race connected on socket:', socket.id)
-    socket.emit('join_room', 'next-race')
-})
+    socket.on('connect', () => {
+        console.log('Next race page connected on socket:', socket.id)
+        socket.emit('join_room', 'next-race')
+    })
+
+    socket.on('next_race:updated', (data) => {
+        renderNextRace(data)
+    })
+}
+
+enterNextRace()
