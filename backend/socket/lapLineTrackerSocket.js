@@ -3,16 +3,11 @@ const {
     getActiveRaceInfo
 } = require('../service/lapLineTracker.js')
 
-const leaderBoardService = require('../service/leaderBoard.js')
-
+const { broadcastLeaderboardInfo } = require(`./leaderBoardSocket.js`)
 
 function initLapLineTrackerSocket(io, socket) {
     const broadcastInfo = () => {
       io.to('lap-line-tracker').emit('lap_line_tracker:updated', getActiveRaceInfo())
-    }
-
-    const broadcastLeaderboardInfo = () => {
-      io.to('leaderboard').emit('leaderboard_info:updated', leaderBoardService.getLeaderboardInfo())
     }
 
     socket.emit('lap_line_tracker:updated', getActiveRaceInfo())
@@ -28,7 +23,7 @@ function initLapLineTrackerSocket(io, socket) {
 
       if (result.ok) {
         broadcastInfo()
-        broadcastLeaderboardInfo()
+        broadcastLeaderboardInfo(io)
       }
 
       if (typeof ack === 'function') {
