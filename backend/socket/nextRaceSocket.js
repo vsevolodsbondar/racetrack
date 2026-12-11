@@ -1,13 +1,18 @@
-//link backend for this interface
-const { doSomething } = require('../service/nextRace.js')
+const { getNextRaceInfo } = require('../service/nextRace.js')
 
+function broadcastNextRaceInfo(io) {
+  io.to('next-race').emit('next_race:updated', getNextRaceInfo())
+  console.log("in broadcastNextRaceInfo")
+}
 
 function initNextRaceSocket(io,socket) {
-  socket.on('next_race: button_pressed', () => {
-    const result = doSomething()
-    // socket.emit('next race : button_pressed', result)
-    console.log('next race button handled')
+  socket.emit('next_race:updated', getNextRaceInfo())
+
+  socket.on('room:joined', (room) => {
+    if (room !== 'next-race') return
+
+    socket.emit('next_race:updated', getNextRaceInfo())
   })
 }
 
-module.exports = { initNextRaceSocket }
+module.exports = { initNextRaceSocket, broadcastNextRaceInfo }

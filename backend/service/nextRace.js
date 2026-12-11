@@ -1,6 +1,22 @@
-function doSomething() {
-    console.log('Service layer: is doing something')
-    return { message: 'Something is done!' }
-}
+const { raceState } = require('../structs/raceState')
 
-module.exports = {doSomething}
+function getNextRaceInfo() {
+  function mapDrivers(race) {
+    return [...race.drivers.values()]
+      .sort((a, b) => a.carNumber - b.carNumber)
+      .map(d => ({
+        carNumber: d.carNumber,
+        driverName: d.driverName,
+      }))
+  }
+
+  const nextRaceInfo = raceState.raceQueue[0] ? {
+    raceNumber: raceState.raceQueue[0].raceNumber,
+    drivers: mapDrivers(raceState.raceQueue[0]),
+  } : null
+  
+    return {
+        nextRaceInfo,
+    }
+}
+module.exports = {getNextRaceInfo}
