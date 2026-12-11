@@ -1,0 +1,19 @@
+h1 {
+    text-align: center;
+}
+
+/* same panel as on the Front Desk */
+#raceControlContent {
+    max-width: 600px;
+    margin: 0 auto;
+    padding: 22px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 12px;
+}
+
+#raceControlError {
+    text-align: center;
+    color: var(--danger);
+}
