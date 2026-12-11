@@ -188,6 +188,13 @@ class Race {
         const currDrivers = this.drivers.size
         if (currDrivers >= 8) return false
         if (this.drivers.has(carNumber)) return false
+
+        for (const [, v] of this.drivers.entries()) {
+            if (v.driverName === driverName) {
+                return false
+            }
+        }        
+        
         if (isNaN(carNumber) || carNumber < 1 || carNumber > 8) return false
         if (driverName.trim().length < 2) return false
         

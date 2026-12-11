@@ -1,3 +1,8 @@
+/* HEADER */
+.leaderboard_title {
+    text-align: center;
+}
+
 .lapLineTracker {
     width: 100%;
     max-width: 1600px;
