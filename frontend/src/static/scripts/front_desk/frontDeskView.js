@@ -133,6 +133,11 @@ export function createDriverRegistrationForm(socket, drivers) {
             return
         }
 
+        if (occupiedNumbers.length == 8) {
+            showError("All cars are occupied!")
+            return
+        }
+
         const currDrivers = drivers.map(driver => driver.driverName) 
         for (const dName of currDrivers) {
             if (dName === nameInput.value.trim()) {
