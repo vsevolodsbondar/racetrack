@@ -63,3 +63,15 @@ module.exports = { initLeaderBoardSocket }
 
 I want my leaderBoardSocket to resend to the frontend that countdown tick. How it could or should be done properly?
 - **Changed or rejected:** changed my code as it suggested. Added emit event to two rooms.
+
+## <>.language question
+
+
+-**Asked:**
+Can 1 li.textContent somehow be split into two text lines?
+- **Kept:** 
+li.append(
+    `Car #${driver.carNumber}: ${driver.driverName}`,
+    document.createElement("br"),
+    `Fastest lap: ${formatMs(driver.fastestLap)}`
+)

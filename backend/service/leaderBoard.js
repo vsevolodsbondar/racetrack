@@ -18,10 +18,10 @@ function getLeaderboardInfo() {
     raceFlag: raceState.activeRace.raceFlag,
     drivers: mapDrivers(raceState.activeRace),
   } : null
-  
-    return {
-        activeRaceInfo,
-    }
+
+  return {
+    activeRaceInfo,
+  }
 }
 
 module.exports = {getLeaderboardInfo}

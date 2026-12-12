@@ -68,7 +68,11 @@ export function renderActiveRaceInfo(activeRaceInfo) {
         for (const driver of drivers) {
             const li = document.createElement("li")
 
-            li.textContent = `Car ${driver.carNumber}: ${driver.driverName}. Fastest lap: ${formatMs(driver.fastestLap)}`
+            li.append(
+                `Car #${driver.carNumber}: ${driver.driverName}`,
+                document.createElement("br"),
+                `Fastest lap: ${formatMs(driver.fastestLap)}`
+            )
             driverList.append(li)
         }
 
@@ -88,7 +92,7 @@ export function renderActiveRaceInfo(activeRaceInfo) {
 
         for (const driver of finishedDrivers) {
             const li = document.createElement("li")
-            li.textContent = `Car ${driver.carNumber}: ${driver.driverName}`
+            li.textContent = `Car #${driver.carNumber}: ${driver.driverName}`
             finishedList.append(li)
         }
 
