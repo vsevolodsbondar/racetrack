@@ -161,6 +161,28 @@ class RaceState {
 
         return race.removeDriverFromRace(carNumber)
     }
+
+    toJSON() {
+        return {
+            passedRaces: this.passedRaces.map(race => race.toJSON()),
+            raceQueue: this.raceQueue.map(race => race.toJSON()),
+            activeRace: this.activeRace?.toJSON() ?? null,
+            preparingRace: this.preparingRace?.toJSON() ?? null
+        }
+    }
+
+    restore(data) {
+        this.passedRaces = data.passedRaces.map(race => Race.fromJSON(race))
+        this.raceQueue = data.raceQueue.map(race => Race.fromJSON(race))
+
+        this.activeRace = data.activeRace
+            ? Race.fromJSON(data.activeRace)
+            : null
+
+        this.preparingRace = data.preparingRace
+            ? Race.fromJSON(data.preparingRace)
+            : null
+    }
 }
 
 class Race {
@@ -266,6 +288,36 @@ class Race {
 
         this.raceStatus = newStatus
     }
+
+    toJSON() {
+        return {
+            raceNumber: this.raceNumber,
+            raceId: this.raceId,
+            raceStatus: this.raceStatus,
+            raceFlag: this.raceFlag,
+            endsAt: this.endsAt,
+            drivers: [...this.drivers.values()].map(driver => driver.toJSON())
+        }
+    }
+
+    static fromJSON(data) {
+        const race = new Race(data.raceNumber)
+
+        race.raceId = data.raceId
+        race.raceStatus = data.raceStatus
+        race.raceFlag = data.raceFlag
+        race.endsAt = data.endsAt ?? null
+
+        const drivers = (data.drivers ?? []).map(
+            driver => Driver.fromJSON(driver)
+        )
+
+        race.drivers = new Map(
+            drivers.map(driver => [driver.carNumber, driver])
+        )
+
+        return race
+    }
 }
 
 class Driver {
@@ -327,6 +379,32 @@ class Driver {
 
         return Math.min(...this.completedLaps.map(lap => lap.durationMs))
     }
+
+    toJSON() {
+        return {
+            carNumber: this.carNumber,
+            driverName: this.driverName,
+            completedLaps: this.completedLaps.map(lap => lap.toJSON()),
+            currentLap: this.currentLap?.toJSON() ?? null,
+            finishedAt: this.finishedAt
+        }
+    }
+
+    static fromJSON(data) {
+        const driver = new Driver(data.carNumber, data.driverName)
+
+        driver.completedLaps = (data.completedLaps ?? []).map(
+            lap => Lap.fromJSON(lap)
+        )
+
+        driver.currentLap = data.currentLap
+            ? Lap.fromJSON(data.currentLap)
+            : null
+
+        driver.finishedAt = data.finishedAt ?? null
+
+        return driver
+    }
 }
 
 class Lap {
@@ -349,6 +427,24 @@ class Lap {
 
         this.crossedAt = crossedAt
         this.durationMs = crossedAt - this.startedAt
+    }
+
+    toJSON() {
+        return {
+            lapNumber: this.lapNumber,
+            startedAt: this.startedAt,
+            crossedAt: this.crossedAt,
+            durationMs: this.durationMs
+        }
+    }
+
+    static fromJSON(data) {
+        const lap = new Lap(data.lapNumber, data.startedAt)
+
+        lap.crossedAt = data.crossedAt ?? null
+        lap.durationMs = data.durationMs ?? null
+
+        return lap
     }
 }
 

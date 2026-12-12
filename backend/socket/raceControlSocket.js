@@ -5,6 +5,7 @@ const {
   endSession
 } = require('../service/raceControl.js')
 const { getCurrentInfo } = require('../service/frontDesk.js')
+const { persistRaceState } = require('../service/raceState.js')
 
 // Sends RELEVANT STATE to race control page.
 function broadcastRaceControlInfo(io) {
@@ -20,9 +21,11 @@ function initRaceControlSocket(io, socket) {
   })
 
   // error gets sent only to sender
-  function handleCommand(command) {
+  async function handleCommand(command) {
     try {
       command()
+      
+      await persistRaceState()
 
       broadcastRaceControlInfo(io)
       //race queue changed so frontdesk must be updated too

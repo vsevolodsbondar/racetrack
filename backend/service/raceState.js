@@ -1,27 +1,18 @@
 const { loadFromStorage, saveToStorage } = require('../data/storageHandler.js')
+const { raceState } = require('../struct/raceState')
 
-let raceState = {
-    passedRaces: [],
-    raceQueue:[],
-
-    activeRace: null,
-    preparingRace: null 
-}
 
 async function initRaceState() {
-    raceState = await loadFromStorage()
+    const savedState = await loadFromStorage()
+
+    raceState.restore(savedState)
 }
 
 async function persistRaceState() {
-    await saveToStorage(raceState)
-}
-
-function getRaceState() {
-    return raceState
+    await saveToStorage(raceState.toJSON())
 }
 
 module.exports = {
     initRaceState,
     persistRaceState,
-    getRaceState
 }
