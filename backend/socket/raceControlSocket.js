@@ -7,7 +7,6 @@ const {
 const { getCurrentInfo } = require('../service/frontDesk.js')
 const { persistRaceState } = require('../service/raceState.js')
 const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
-//-----
 const { broadcastLapLineInfo } = require('./lapLineTrackerSocket.js')
 const { broadcastLeaderboardInfo } = require('./leaderBoardSocket.js')
 
@@ -20,7 +19,6 @@ function broadcastRaceControlInfo(io) {
 function broadcastRaceUpdate(io) {
   broadcastRaceControlInfo(io)
   io.to('front-desk').emit('front_desk:updated', getCurrentInfo())
-  //-----
   broadcastLapLineInfo(io)
   broadcastLeaderboardInfo(io)
 }
@@ -38,7 +36,6 @@ function initRaceControlSocket(io, socket) {
     try {
       command()
       await persistRaceState()
-      //-----
       broadcastRaceUpdate(io)
     } catch (error) {
       socket.emit('race_control:error', error.message)

@@ -5,7 +5,6 @@ const {
 const { persistRaceState } = require('../service/raceState.js')
 const { broadcastLeaderboardInfo } = require(`./leaderBoardSocket.js`)
 
-//-----
 function broadcastLapLineInfo(io) {
   io.to('lap-line-tracker').emit('lap_line_tracker:updated', getActiveRaceInfo())
 }
@@ -24,7 +23,6 @@ function initLapLineTrackerSocket(io, socket) {
       await persistRaceState()
 
       if (result.ok) {
-        //-----
         broadcastLapLineInfo(io)
         broadcastLeaderboardInfo(io)
       }
