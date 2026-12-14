@@ -2,7 +2,6 @@ const { getNextRaceInfo } = require('../service/nextRace.js')
 
 function broadcastNextRaceInfo(io) {
   io.to('next-race').emit('next_race:updated', getNextRaceInfo())
-  console.log("in broadcastNextRaceInfo")
 }
 
 function initNextRaceSocket(io,socket) {

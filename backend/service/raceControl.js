@@ -1,4 +1,4 @@
-const { raceState, RACE_STATUS, RACE_FLAG_STATE } = require('../structs/raceState')
+const { raceState, RACE_STATUS, RACE_FLAG_STATE } = require('../struct/raceState')
 
 // uwrap race object to send it through WS
 function mapDrivers(race) {

@@ -5,9 +5,11 @@ const {
   endSession
 } = require('../service/raceControl.js')
 const { getCurrentInfo } = require('../service/frontDesk.js')
-const { getActiveRaceInfo } = require('../service/lapLineTracker.js')
-const { getLeaderboardInfo } = require('../service/leaderBoard.js')
+const { persistRaceState } = require('../service/raceState.js')
 const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
+//-----
+const { broadcastLapLineInfo } = require('./lapLineTrackerSocket.js')
+const { broadcastLeaderboardInfo } = require('./leaderBoardSocket.js')
 
 // Sends RELEVANT STATE to race control page.
 function broadcastRaceControlInfo(io) {
@@ -18,8 +20,9 @@ function broadcastRaceControlInfo(io) {
 function broadcastRaceUpdate(io) {
   broadcastRaceControlInfo(io)
   io.to('front-desk').emit('front_desk:updated', getCurrentInfo())
-  io.to('lap-line-tracker').emit('lap_line_tracker:updated', getActiveRaceInfo())
-  io.to('leaderboard').emit('leaderboard_info:updated', getLeaderboardInfo())
+  //-----
+  broadcastLapLineInfo(io)
+  broadcastLeaderboardInfo(io)
 }
 
 function initRaceControlSocket(io, socket) {
@@ -31,9 +34,11 @@ function initRaceControlSocket(io, socket) {
   })
 
   // error gets sent only to sender
-  function handleCommand(command) {
+  async function handleCommand(command) {
     try {
       command()
+      await persistRaceState()
+      //-----
       broadcastRaceUpdate(io)
     } catch (error) {
       socket.emit('race_control:error', error.message)

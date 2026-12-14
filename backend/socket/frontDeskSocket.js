@@ -6,6 +6,7 @@ const {
   getCurrentInfo
 } = require('../service/frontDesk.js')
 const { broadcastRaceControlInfo } = require('./raceControlSocket')
+const { persistRaceState } = require('../service/raceState.js')
 const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
 
 function broadcastFrontDeskInfo(io) {
@@ -26,24 +27,36 @@ function initFrontDeskSocket(io, socket) {
     socket.emit('front_desk:updated', getCurrentInfo())
   })
 
-  socket.on('front_desk:new_race_pressed', () => {
+  socket.on('front_desk:new_race_pressed', async () => {
     console.log(registerNewRace())
+
+    await persistRaceState()
+
     broadcastInfo()
   })
 
-  socket.on('front_desk:register_race_pressed', () => {
+  socket.on('front_desk:register_race_pressed', async () => {
     registerCurrentRace()
+
+    await persistRaceState()
+
     broadcastInfo()
     broadcastNextRaceInfo(io)
   })
 
-  socket.on('front_desk:racer_registration_pressed', ({ carNumber, name }) => {
+  socket.on('front_desk:racer_registration_pressed', async ({ carNumber, name }) => {
     console.log(registerDriver(Number(carNumber), name))
+
+    await persistRaceState()
+
     broadcastInfo()
   })
 
-  socket.on('front_desk:racer_deletion_pressed', ({ carNumber }) => {
+  socket.on('front_desk:racer_deletion_pressed', async ({ carNumber }) => {
     console.log(deleteDriver(Number(carNumber)))
+    
+    await persistRaceState()
+
     broadcastInfo()
   })
 }
