@@ -4,7 +4,6 @@ socket.on('connect', () => {
     socket.emit('join_room', 'race-flags')
 })
 
-//-----
 socket.on('race_flags:updated', (flag) => {
     document.body.className = flag
 })

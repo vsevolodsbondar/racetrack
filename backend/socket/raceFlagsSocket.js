@@ -1,6 +1,5 @@
 const { getRaceFlag } = require('../service/raceFlags.js')
 
-//-----
 function broadcastRaceFlag(io) {
   io.to('race-flags').emit('race_flags:updated', getRaceFlag())
 }
