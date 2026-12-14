@@ -1,4 +1,4 @@
-const { raceState } = require('../structs/raceState')
+const { raceState } = require('../struct/raceState')
 
 function getLeaderboardInfo() {
   function mapDrivers(race) {

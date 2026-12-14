@@ -1,4 +1,4 @@
-const { raceState, RACE_STATUS } = require('../structs/raceState')
+const { raceState, RACE_STATUS } = require('../struct/raceState')
 
 function isRunning() {
   const race = raceState.activeRace

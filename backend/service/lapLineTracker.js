@@ -1,7 +1,7 @@
 const {
     raceState,
     RACE_STATUS
-} = require('../structs/raceState')
+} = require('../struct/raceState')
 
 
 function getActiveRaceInfo() {
