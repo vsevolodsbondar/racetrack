@@ -1,13 +1,16 @@
-//link backend for this interface
-const { doSomething } = require('../service/raceFlags.js')
+const { getRaceFlag } = require('../service/raceFlags.js')
 
+//-----
+function broadcastRaceFlag(io) {
+  io.to('race-flags').emit('race_flags:updated', getRaceFlag())
+}
 
-function initRaceFlagsSocket(io,socket) {
-  socket.on('race_flags: button_pressed', () => {
-    const result = doSomething()
-    // socket.emit('race_flags: button_pressed', result)
-    console.log('race flags button handled')
+function initRaceFlagsSocket(io, socket) {
+  socket.on('join_room', (room) => {
+    if (room !== 'race-flags') return
+
+    socket.emit('race_flags:updated', getRaceFlag())
   })
 }
 
-module.exports = { initRaceFlagsSocket }
+module.exports = { initRaceFlagsSocket, broadcastRaceFlag }
