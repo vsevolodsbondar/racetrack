@@ -7,10 +7,20 @@ const {
 const { getCurrentInfo } = require('../service/frontDesk.js')
 const { persistRaceState } = require('../service/raceState.js')
 const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
+const { broadcastLapLineInfo } = require('./lapLineTrackerSocket.js')
+const { broadcastLeaderboardInfo } = require('./leaderBoardSocket.js')
 
 // Sends RELEVANT STATE to race control page.
 function broadcastRaceControlInfo(io) {
   io.to('race-control').emit('race_control:info_updated', getRaceControlInfo())
+}
+
+// share updataed info
+function broadcastRaceUpdate(io) {
+  broadcastRaceControlInfo(io)
+  io.to('front-desk').emit('front_desk:updated', getCurrentInfo())
+  broadcastLapLineInfo(io)
+  broadcastLeaderboardInfo(io)
 }
 
 function initRaceControlSocket(io, socket) {
@@ -25,12 +35,8 @@ function initRaceControlSocket(io, socket) {
   async function handleCommand(command) {
     try {
       command()
-      
       await persistRaceState()
-
-      broadcastRaceControlInfo(io)
-      //race queue changed so frontdesk must be updated too
-      io.to('front-desk').emit('current_info:updated', getCurrentInfo())
+      broadcastRaceUpdate(io)
     } catch (error) {
       socket.emit('race_control:error', error.message)
     }
@@ -51,4 +57,4 @@ function initRaceControlSocket(io, socket) {
   })
 }
 
-module.exports = { initRaceControlSocket, broadcastRaceControlInfo }
+module.exports = { initRaceControlSocket, broadcastRaceControlInfo, broadcastRaceUpdate }

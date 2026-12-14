@@ -1,6 +1,6 @@
 const { isRunning, getRemaining } = require('../service/countdownTimer')
 const { finishRace } = require('../service/raceControl')
-const { broadcastRaceControlInfo } = require('./raceControlSocket')
+const { broadcastRaceUpdate } = require('./raceControlSocket')
 
 // rooms that show the remaining time
 const TIMER_ROOMS = ['race-countdown', 'race-control', 'leaderboard']
@@ -16,7 +16,7 @@ function startCountdownTimer(io) {
 
             if (remaining === 0) {
                 finishRace()   // RUNNING -> FINISHING + Finish flag, ticks stop by themselves
-                broadcastRaceControlInfo(io)
+                broadcastRaceUpdate(io)
             }
         } catch (error) {
             console.error('Timer error:', error.message)
