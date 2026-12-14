@@ -448,7 +448,6 @@ class Lap {
     }
 }
 
-
 const raceState = new RaceState()
 
 module.exports = {
