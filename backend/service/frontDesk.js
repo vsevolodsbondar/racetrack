@@ -20,6 +20,17 @@ function deleteDriver(carNumber) {
 
 }
 
+function editPlannedRace(race) {
+  const raceToEdit = raceState.getEditableRaceById(race.id) 
+  if (raceToEdit == null) {
+    return false
+  }
+}
+
+function cancelRace(raceID) {
+  return raceState.cancelRace(raceID)
+}
+
 function registerCurrentRace() {
   return raceState.registerRace() 
 }
@@ -57,4 +68,12 @@ function getCurrentInfo() {
   }
 }
 
-module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentInfo, registerCurrentRace}
+module.exports = {
+  registerDriver, 
+  deleteDriver, 
+  registerNewRace, 
+  getCurrentInfo, 
+  registerCurrentRace, 
+  editPlannedRace, 
+  cancelRace
+}

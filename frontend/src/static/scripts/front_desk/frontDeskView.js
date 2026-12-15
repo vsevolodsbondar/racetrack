@@ -224,7 +224,7 @@ export function renderDriverForms(socket, currRaceInfo) {
     }
 }
 
-export function renderRaceQueue(raceQueue) {
+export function renderRaceQueue(raceQueue, socket) {
     document.querySelector(".raceQueueDiv")?.remove()
 
     const raceQueueDiv = document.createElement("section")
@@ -245,51 +245,85 @@ export function renderRaceQueue(raceQueue) {
 
         raceList.append(emptyMessage)
     } else {
-        raceQueue.forEach(race => {
-            const plannedRace = document.createElement("details")
-            plannedRace.classList.add("planned-race")
+        raceQueue.forEach((race, index) => {
+        const plannedRace = document.createElement("details")
+        plannedRace.classList.add("planned-race")
 
-            const raceSummary = document.createElement("summary")
-            raceSummary.classList.add("race-summary")
+        // Summary
+        const raceSummary = document.createElement("summary")
+        raceSummary.classList.add("race-summary")
 
-            const raceTitle = document.createElement("span")
-            raceTitle.textContent = `Race #${race.raceNumber}`
+        const racePos = document.createElement("span")
+        racePos.classList.add("race-pos")
+        racePos.textContent = index + 1
 
-            const raceStatus = document.createElement("span")
-            raceStatus.textContent = ` ${race.raceStatus}`
-            raceStatus.classList.add("race-status")
+        const raceTitle = document.createElement("span")
+        raceTitle.classList.add("race-title")
+        raceTitle.textContent = `Race #${race.raceNumber}`
 
-            raceSummary.append(raceTitle, raceStatus)
+        const raceStatus = document.createElement("span")
+        raceStatus.classList.add("race-status")
+        raceStatus.textContent = `${race.drivers.length} drivers`
 
-            const raceContent = document.createElement("div")
-            raceContent.classList.add("race-content")
+        raceSummary.append(racePos, raceTitle, raceStatus)
 
-            const driversTitle = document.createElement("h4")
-            driversTitle.textContent = "Registered Drivers"
+        // Expandable content
+        const raceContent = document.createElement("div")
+        raceContent.classList.add("race-content")
 
-            const driversList = document.createElement("ul")
-            driversList.classList.add("drivers-list")
+        const cancelButton = document.createElement("button")
+        cancelButton.textContent = "Cancel race"
 
-            if (race.drivers.length === 0) {
-                const emptyDrivers = document.createElement("li")
-                emptyDrivers.textContent = "No drivers registered"
+        let confirmationTimer = null
+        let isAwaitingConfirmation = false
 
-                driversList.append(emptyDrivers)
-            } else {
-                race.drivers.forEach(driver => {
-                    const driverItem = document.createElement("li")
+        cancelButton.addEventListener('click', () => {
 
-                    driverItem.textContent =
-                        `Car #${driver.carNumber} — ${driver.driverName}`
+            if (!isAwaitingConfirmation) {
+                isAwaitingConfirmation = true
+                cancelButton.textContent = "Confirm cancellation"
 
-                    driversList.append(driverItem)
-                })
+                confirmationTimer = setTimeout(() => {
+                    isAwaitingConfirmation = false
+                    cancelButton.textContent = "Cancel race"
+                    confirmationTimer = null
+                }, 3000)
+
+                return
             }
 
-            raceContent.append(driversTitle, driversList)
-            plannedRace.append(raceSummary, raceContent)
-            raceList.append(plannedRace)
+            clearTimeout(confirmationTimer)
+            confirmationTimer = null
+
+            isAwaitingConfirmation = false
+
+            socket.emit('front_desk:race_cancel_pressed', {
+                raceID: race.raceNumber
+            })
         })
+
+        const driversList = document.createElement("ul")
+        driversList.classList.add("drivers-list")
+
+        if (race.drivers.length === 0) {
+            const emptyDrivers = document.createElement("li")
+            emptyDrivers.textContent = "No drivers registered"
+            driversList.append(emptyDrivers)
+        } else {
+            race.drivers.forEach(driver => {
+                const driverItem = document.createElement("li")
+                driverItem.textContent =
+                    `Car #${driver.carNumber} — ${driver.driverName}`
+
+                driversList.append(driverItem)
+            })
+        }
+
+    raceContent.append(driversList, cancelButton)
+
+    plannedRace.append(raceSummary, raceContent)
+    raceList.append(plannedRace)
+})
     }
 
     document.querySelector(".race-dashboard").append(raceQueueDiv)

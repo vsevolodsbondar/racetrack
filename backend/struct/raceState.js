@@ -100,38 +100,17 @@ class RaceState {
         return true
     }
 
-    cancelRace(raceId) {
-        if (this.preparingRace?.raceId === raceId) {
-            return this.endNotStartedRace()
-        }
-
+    cancelRace(raceNumber) {
         const raceIdx = this.raceQueue.findIndex(
-            race => race.raceId === raceId
-        ) 
+            race => race.raceNumber === raceNumber
+        )
 
         if (raceIdx === -1) return false
-        const race = this.raceQueue[raceIdx]
+
+        const [race] = this.raceQueue.splice(raceIdx, 1)
 
         race.changeRaceStatus(RACE_STATUS.CANCELLED)
-        this.raceQueue.splice(raceIdx, 1)
         this.passedRaces.push(race)
-
-        return true
-    }
-
-    endNotStartedRace() {
-        if (!this.preparingRace) {
-            return false
-        }
-
-        if (this.preparingRace.raceStatus != RACE_STATUS.NOT_STARTED) {
-            return false
-        }
-
-        this.preparingRace.changeRaceStatus(RACE_STATUS.CANCELLED)
-        this.passedRaces.push(this.preparingRace)
-
-        this.preparingRace = null
 
         return true
     }

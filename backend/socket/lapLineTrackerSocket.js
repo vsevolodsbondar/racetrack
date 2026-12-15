@@ -2,7 +2,7 @@ const {
     registerLineCrossing,
     getActiveRaceInfo
 } = require('../service/lapLineTracker.js')
-const { persistRaceState } = require('../service/raceState.js')
+const { persistRaceState } = require('../service/racePersist.js')
 const { broadcastLeaderboardInfo } = require(`./leaderBoardSocket.js`)
 
 function broadcastLapLineInfo(io) {
