@@ -8,7 +8,8 @@ function mapDrivers(race) {
     for (const driver of race.drivers.values()) {
         drivers.push({
             carNumber: driver.carNumber,
-            driverName: driver.driverName
+            driverName: driver.driverName,
+            onTrack: driver.currentLap !== null // started lap and did not finished it yet
         })
     }
 
@@ -86,6 +87,13 @@ function endSession() {
 
     if (!race || race.raceStatus !== RACE_STATUS.FINISHING) {
         throw new Error('The session can only be ended after the race is finished.')
+    }
+
+    // EVERY car must cross the line one last time and return to pit lane
+    for (const driver of race.drivers.values()) {
+        if (driver.currentLap !== null) {
+            throw new Error('Not all cars have returned to the pit lane yet.')
+        }
     }
 
     race.changeRaceStatus(RACE_STATUS.ENDED)

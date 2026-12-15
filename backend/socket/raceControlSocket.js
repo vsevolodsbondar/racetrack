@@ -57,6 +57,12 @@ function initRaceControlSocket(io, socket) {
     handleCommand(() => endSession())
     broadcastNextRaceInfo(io)
   })
+
+  // car crossed the lap line -> show which cars did not cross yet
+  socket.on('lap_line_tracker:line_crossed', () => {
+    //wait until socket registered line-crossing
+    setTimeout(() => broadcastRaceControlInfo(io), 0)
+  })
 }
 
 module.exports = { initRaceControlSocket, broadcastRaceControlInfo, broadcastRaceUpdate }

@@ -88,6 +88,22 @@ function renderRunningRace(content, race, socket) {
 function renderFinishingRace(content, race, socket) {
     const title = document.createElement("h2")
     title.textContent = `Race #${race.raceNumber} finished`
+    content.append(title)
+
+    // cars that did not YET crossed the lap line for the last time
+    const carsOnTrack = []
+    for (const driver of race.drivers) {
+        if (driver.onTrack) {
+            carsOnTrack.push(driver.carNumber)
+        }
+    }
+
+    if (carsOnTrack.length > 0) {
+        const waiting = document.createElement("p")
+        waiting.textContent = `Waiting for cars to return: ${carsOnTrack.join(", ")}`
+        content.append(waiting)
+        return
+    }
 
     const endButton = document.createElement("button")
     endButton.textContent = "End session"
@@ -95,7 +111,7 @@ function renderFinishingRace(content, race, socket) {
         socket.emit("race_control:end_session")
     })
 
-    content.append(title, endButton)
+    content.append(endButton)
 }
 
 // timer ONLY shows if the race is RUNNING
