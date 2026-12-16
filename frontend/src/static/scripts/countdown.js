@@ -2,7 +2,18 @@ const socket = io()
 
 const countdownDiv = document.createElement("div")
 countdownDiv.textContent = "00:00:000"
+countdownDiv.classList.add("countdown")
 document.body.append(countdownDiv)
+
+const fullscreenButton = document.getElementById('fullscreen')
+
+fullscreenButton.addEventListener('click', () => {
+    document.documentElement.requestFullscreen()
+})
+
+document.addEventListener('fullscreenchange', () => {
+    fullscreenButton.hidden = document.fullscreenElement !== null
+})
 
 socket.on('connect', () => {
     socket.emit('join_room', 'race-countdown')
