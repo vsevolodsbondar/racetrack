@@ -1,0 +1,26 @@
+body {
+    margin: 0;
+    height: 100vh;
+}
+
+body.safe {
+    background: #1fa043;
+}
+
+body.hazard {
+    background: #f2cc0c;
+}
+
+body.danger {
+    background: #d81e1e;
+}
+
+body.finish {
+    background: repeating-conic-gradient(#000 0 25%, #fff 0 50%) 0 0 / 160px 160px;
+}
+
+#fullscreen {
+    position: fixed;
+    top: 10px;
+    right: 10px;
+}

@@ -9,6 +9,7 @@ const { persistRaceState } = require('../service/raceState.js')
 const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
 const { broadcastLapLineInfo } = require('./lapLineTrackerSocket.js')
 const { broadcastLeaderboardInfo } = require('./leaderBoardSocket.js')
+const { broadcastRaceFlag } = require('./raceFlagsSocket.js')
 
 // Sends RELEVANT STATE to race control page.
 function broadcastRaceControlInfo(io) {
@@ -21,6 +22,7 @@ function broadcastRaceUpdate(io) {
   io.to('front-desk').emit('front_desk:updated', getCurrentInfo())
   broadcastLapLineInfo(io)
   broadcastLeaderboardInfo(io)
+  broadcastRaceFlag(io)
 }
 
 function initRaceControlSocket(io, socket) {
@@ -54,6 +56,12 @@ function initRaceControlSocket(io, socket) {
   socket.on('race_control:end_session', () => {
     handleCommand(() => endSession())
     broadcastNextRaceInfo(io)
+  })
+
+  // car crossed the lap line -> show which cars did not cross yet
+  socket.on('lap_line_tracker:line_crossed', () => {
+    //wait until socket registered line-crossing
+    setTimeout(() => broadcastRaceControlInfo(io), 0)
   })
 }
 
