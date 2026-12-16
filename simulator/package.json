@@ -1,0 +1,11 @@
+{
+  "name": "racetrack-simulator",
+  "version": "1.0.0",
+  "description": "Race simulator for the racetrack project",
+  "license": "ISC",
+  "type": "commonjs",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  }
+}

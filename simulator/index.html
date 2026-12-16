@@ -1,0 +1,329 @@
+<!doctype html>
+<!-- //----- -->
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>Race simulator</title>
+        <style>
+            body {
+                margin: 0;
+                padding: 20px;
+                display: flex;
+                flex-wrap: wrap;
+                gap: 20px;
+                background: #111318;
+                color: #f0f1f5;
+                font-family: "Segoe UI", Arial, sans-serif;
+            }
+
+            svg {
+                flex: 1 1 600px;
+                max-width: 900px;
+                background: #1b1e26;
+                border: 1px solid #343a48;
+                border-radius: 12px;
+            }
+
+            #panel {
+                flex: 0 1 300px;
+            }
+
+            button {
+                padding: 10px 14px;
+                margin: 0 8px 8px 0;
+                background: #232733;
+                color: #f0f1f5;
+                border: 1px solid #343a48;
+                border-radius: 7px;
+                font-weight: 600;
+                cursor: pointer;
+            }
+
+            button:hover {
+                border-color: #ff6b24;
+            }
+
+            #error {
+                color: #ed5353;
+            }
+
+            #cars div {
+                display: flex;
+                align-items: center;
+                gap: 8px;
+                padding: 5px 0;
+            }
+
+            .dot {
+                width: 12px;
+                height: 12px;
+                border-radius: 50%;
+            }
+
+            .flag {
+                display: inline-block;
+                width: 40px;
+                height: 20px;
+                vertical-align: middle;
+                border: 1px solid #343a48;
+                border-radius: 4px;
+            }
+        </style>
+    </head>
+    <body>
+        <svg viewBox="0 0 800 480">
+            <path id="trackBase" fill="none" stroke="#343a48" stroke-width="36" stroke-linejoin="round" />
+            <path id="track" fill="none" stroke="#9299a8" stroke-width="1" stroke-dasharray="8 8" />
+            <line x1="200" y1="420" x2="200" y2="460" stroke="#f0f1f5" stroke-width="5" />
+            <g id="carsLayer"></g>
+        </svg>
+
+        <div id="panel">
+            <h2>Race simulator</h2>
+            <p id="status">Connecting...</p>
+            <button id="createRace">Create test race</button>
+            <button id="startRace">Start race</button>
+            <button id="endSession">End session</button>
+            <p id="error"></p>
+            <p id="nextRace"></p>
+            <div id="cars"></div>
+        </div>
+
+        <script>
+            const SERVER_URL = '__SERVER_URL__' || `${location.protocol}//${location.hostname}:8080`
+
+            const TRACK = 'M 200 440 L 620 440 C 740 440 760 320 680 290 L 520 240 ' +
+                'C 440 215 450 150 530 140 L 650 125 C 750 110 740 30 640 30 L 200 30 ' +
+                'C 80 30 60 130 140 170 C 200 200 200 260 140 300 C 60 350 90 440 200 440 Z'
+
+            const COLORS = ['#ff6b24', '#39c98a', '#4ea1ff', '#f2c94c', '#c56bff', '#ed5353', '#5ce1e6', '#ffffff']
+            const NAMES = ['Ayrton', 'Michael', 'Lewis', 'Kimi', 'Fernando', 'Sebastian', 'Max', 'Charles']
+
+            // how fast cars go in each race mode
+            const SPEED = { safe: 1, hazard: 0.5, danger: 0.2, finish: 0.6 }
+            const FLAG_COLORS = {
+                safe: '#39c98a',
+                hazard: '#f2c94c',
+                danger: '#ed5353',
+                finish: 'repeating-conic-gradient(#fff 0 25%, #111 0 50%) 0 0 / 10px 10px'
+            }
+
+            document.getElementById('trackBase').setAttribute('d', TRACK)
+            const track = document.getElementById('track')
+            track.setAttribute('d', TRACK)
+            const trackLength = track.getTotalLength()
+
+            let socket = null
+            let race = null
+            let raceNumber = null
+            let flag = 'danger'
+            let cars = new Map()
+
+            const script = document.createElement('script')
+            script.src = `${SERVER_URL}/socket.io/socket.io.js`
+            script.onload = connect
+            script.onerror = () => {
+                document.getElementById('status').textContent = `Racetrack server not found at ${SERVER_URL}`
+            }
+            document.body.append(script)
+
+            function connect() {
+                socket = io(SERVER_URL, { transports: ['websocket'] })
+
+                socket.on('connect', () => {
+                    socket.emit('join_room', 'lap-line-tracker')
+                    socket.emit('join_room', 'race-flags')
+                    socket.emit('join_room', 'race-control')
+                })
+
+                socket.on('race_control:info_updated', (info) => {
+                    document.getElementById('nextRace').textContent = info.nextRace
+                        ? `Next in queue: race #${info.nextRace.raceNumber}`
+                        : 'Queue is empty'
+                })
+
+                socket.on('race_control:error', (message) => {
+                    const error = document.getElementById('error')
+                    error.textContent = message
+                    setTimeout(() => { error.textContent = '' }, 4000)
+                })
+
+                socket.on('disconnect', () => {
+                    document.getElementById('status').textContent = 'No connection to the server'
+                })
+
+                socket.on('lap_line_tracker:updated', (info) => {
+                    race = info
+
+                    if (!race) {
+                        raceNumber = null
+                        cars.clear()
+                        document.getElementById('carsLayer').replaceChildren()
+                    } else if (race.raceNumber !== raceNumber) {
+                        setupCars()
+                    } else {
+                        // a car finished by another tab or by Lap-line Tracker is moved to the line
+                        for (const driver of race.drivers) {
+                            const car = cars.get(driver.carNumber)
+                            if (car && driver.finishedAt !== null) car.progress = Math.round(car.progress)
+                        }
+                    }
+
+                    renderPanel()
+                })
+
+                socket.on('race_flags:updated', (newFlag) => {
+                    flag = newFlag
+                    renderPanel()
+                })
+
+                document.getElementById('createRace').onclick = () => {
+                    socket.emit('front_desk:new_race_pressed')
+                    NAMES.forEach((name, i) => {
+                        socket.emit('front_desk:racer_registration_pressed', { carNumber: i + 1, name })
+                    })
+                    socket.emit('front_desk:register_race_pressed')
+                }
+
+                document.getElementById('startRace').onclick = () => {
+                    socket.emit('race_control:start_race')
+                }
+
+                document.getElementById('endSession').onclick = () => {
+                    socket.emit('race_control:end_session')
+                }
+
+                requestAnimationFrame(frame)
+            }
+
+            function setupCars() {
+                raceNumber = race.raceNumber
+                cars.clear()
+
+                const layer = document.getElementById('carsLayer')
+                layer.replaceChildren()
+
+                race.drivers.forEach((driver, i) => {
+                    const el = document.createElementNS('http://www.w3.org/2000/svg', 'g')
+
+                    const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle')
+                    circle.setAttribute('r', 9)
+                    circle.setAttribute('fill', COLORS[(driver.carNumber - 1) % COLORS.length])
+
+                    const text = document.createElementNS('http://www.w3.org/2000/svg', 'text')
+                    text.textContent = driver.carNumber
+                    text.setAttribute('text-anchor', 'middle')
+                    text.setAttribute('dy', 4)
+                    text.setAttribute('font-size', 11)
+                    text.setAttribute('font-weight', 700)
+                    text.setAttribute('fill', '#111318')
+
+                    el.append(circle, text)
+                    layer.append(el)
+
+                    const baseLapMs = 7000 + Math.random() * 3000
+
+                    cars.set(driver.carNumber, {
+                        el,
+                        circle,
+                        // grid: every car starts a little behind the line
+                        progress: -(i + 1) * 0.012,
+                        lane: i % 2 === 0 ? -8 : 8,
+                        baseLapMs,
+                        lapMs: baseLapMs,
+                        done: false
+                    })
+                })
+
+                drawCars()
+            }
+
+            let lastTime = performance.now()
+
+            function frame(now) {
+                // a hidden tab pauses animation, so long pauses are cut
+                const dt = Math.min(now - lastTime, 100)
+                lastTime = now
+
+                if (race && (race.raceStatus === 'running' || race.raceStatus === 'finishing')) {
+                    moveCars(dt)
+                }
+
+                drawCars()
+                requestAnimationFrame(frame)
+            }
+
+            function moveCars(dt) {
+                for (const driver of race.drivers) {
+                    const car = cars.get(driver.carNumber)
+
+                    if (!car || car.done || driver.finishedAt !== null) continue
+                    if (race.raceStatus === 'finishing' && driver.currentLap === null) continue
+
+                    const before = car.progress
+                    car.progress += dt / car.lapMs * (SPEED[flag] ?? 1)
+
+                    if (Math.floor(car.progress) > Math.floor(before)) {
+                        socket.emit('lap_line_tracker:line_crossed', { carNumber: driver.carNumber })
+                        car.lapMs = car.baseLapMs * (0.9 + Math.random() * 0.2)
+
+                        if (race.raceStatus === 'finishing') {
+                            car.done = true
+                        }
+                    }
+                }
+            }
+
+            function drawCars() {
+                for (const driver of race?.drivers ?? []) {
+                    const car = cars.get(driver.carNumber)
+                    if (!car) continue
+
+                    const length = (((car.progress % 1) + 1) % 1) * trackLength
+                    const point = track.getPointAtLength(length)
+                    const next = track.getPointAtLength((length + 1) % trackLength)
+
+                    // shift the car to its lane, across the track
+                    const dx = next.x - point.x
+                    const dy = next.y - point.y
+                    const size = Math.hypot(dx, dy) || 1
+                    const x = point.x - dy / size * car.lane
+                    const y = point.y + dx / size * car.lane
+
+                    car.el.setAttribute('transform', `translate(${x} ${y})`)
+                    car.el.setAttribute('opacity', car.done || driver.finishedAt !== null ? 0.35 : 1)
+                }
+            }
+
+            function renderPanel() {
+                const status = document.getElementById('status')
+                const list = document.getElementById('cars')
+                list.replaceChildren()
+
+                if (!race) {
+                    status.textContent = 'No active race. Create a race and start it here or in Race Control.'
+                    return
+                }
+
+                status.innerHTML = `Race #${race.raceNumber}: ${race.raceStatus} ` +
+                    `<span class="flag" style="background: ${FLAG_COLORS[flag]}"></span>`
+
+                for (const driver of race.drivers) {
+                    const row = document.createElement('div')
+
+                    const dot = document.createElement('span')
+                    dot.className = 'dot'
+                    dot.style.background = COLORS[(driver.carNumber - 1) % COLORS.length]
+
+                    let lap = 'on the grid'
+                    if (driver.finishedAt !== null) lap = 'finished'
+                    else if (driver.currentLap !== null) lap = `lap ${driver.currentLap}`
+
+                    row.append(dot, `#${driver.carNumber} ${driver.driverName}: ${lap}`)
+                    list.append(row)
+                }
+            }
+        </script>
+    </body>
+</html>
