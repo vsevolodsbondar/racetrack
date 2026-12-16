@@ -225,6 +225,7 @@ export function renderDriverForms(socket, currRaceInfo) {
 }
 
 export function renderRaceQueue(raceQueue, socket) {
+    console.log("raceQueue", raceQueue)
     document.querySelector(".raceQueueDiv")?.remove()
 
     const raceQueueDiv = document.createElement("section")
@@ -327,7 +328,7 @@ export function renderRaceQueue(raceQueue, socket) {
 
         moveUpButton.addEventListener("click", () => {
             socket.emit("front_desk:race_move_pressed", {
-                raceID: race.raceId,
+                raceNumber: race.raceNumber,
                 direction: "up"
             })
         })
@@ -338,7 +339,7 @@ export function renderRaceQueue(raceQueue, socket) {
 
         moveDownButton.addEventListener("click", () => {
             socket.emit("front_desk:race_move_pressed", {
-                raceID: race.raceId,
+                raceNumber: race.raceNumber,
                 direction: "down"
             })
         })

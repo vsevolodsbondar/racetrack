@@ -68,36 +68,34 @@ function getCurrentInfo() {
   }
 }
 
-function moveRace(raceId, direction) {
-    const currentIndex = raceState.raceQueue.findIndex(
-        race => race.raceId === raceId
-    )
+function moveRace(raceNumber, direction) {
+  const currentIndex = raceState.raceQueue.findIndex(
+    race => race.raceNumber === raceNumber
+  )
 
-    if (currentIndex === -1) return false
+  if (currentIndex === -1) return false
 
-    let targetIndex
+  let targetIndex
 
-    if (direction === "up") {
-        targetIndex = currentIndex - 1
-    } else if (direction === "down") {
-        targetIndex = currentIndex + 1
-    } else {
-        return false
-    }
+  if (direction === "up") {
+    targetIndex = currentIndex - 1
+  } else if (direction === "down") {
+    targetIndex = currentIndex + 1
+  } else {
+    return false
+  }
 
-    if (
-        targetIndex < 0 ||
-        targetIndex >= raceState.raceQueue.length
-    ) {
-        return false
-    }
+  if (targetIndex < 0 || targetIndex >= raceState.raceQueue.length) {
+    return false
+  }
 
-    const queue = raceState.raceQueue
+  const queue = raceState.raceQueue
 
-    ;[queue[currentIndex], queue[targetIndex]] =
-        [queue[targetIndex], queue[currentIndex]]
+  const temp = queue[currentIndex]
+  queue[currentIndex] = queue[targetIndex]
+  queue[targetIndex] = temp
 
-    return true
+  return true
 }
 
 module.exports = {
@@ -107,5 +105,6 @@ module.exports = {
   getCurrentInfo, 
   registerCurrentRace, 
   editPlannedRace, 
-  cancelRace
+  cancelRace,
+  moveRace
 }
