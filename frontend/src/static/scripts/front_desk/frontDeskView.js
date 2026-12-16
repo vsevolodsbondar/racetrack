@@ -281,11 +281,11 @@ export function renderRaceQueue(raceQueue, socket) {
 
             if (!isAwaitingConfirmation) {
                 isAwaitingConfirmation = true
-                cancelButton.textContent = "Confirm cancellation"
+                cancelButton.textContent = "Confirm race cancellation"
 
                 confirmationTimer = setTimeout(() => {
                     isAwaitingConfirmation = false
-                    cancelButton.textContent = "Cancel race"
+                    cancelButton.textContent = "Remove race"
                     confirmationTimer = null
                 }, 3000)
 
@@ -299,6 +299,47 @@ export function renderRaceQueue(raceQueue, socket) {
 
             socket.emit('front_desk:race_cancel_pressed', {
                 raceID: race.raceNumber
+            })
+        })
+
+        const editButton = document.createElement("button")
+        editButton.textContent = "Edit race"
+        editButton.addEventListener('click', () => {
+            driversList.hidden = true
+            editButton.disabled = true 
+
+            const editForm = createRaceEditForm(
+                race,
+                socket,
+                () => {
+                    editForm.remove()
+                    driversList.hidden = false
+                    editButton.disabled = false
+                }
+            )
+
+            raceContent.append(editForm)
+        })
+
+        const moveUpButton = document.createElement("button")
+        moveUpButton.textContent = "↑"
+        moveUpButton.disabled = index === 0
+
+        moveUpButton.addEventListener("click", () => {
+            socket.emit("front_desk:race_move_pressed", {
+                raceID: race.raceId,
+                direction: "up"
+            })
+        })
+
+        const moveDownButton = document.createElement("button")
+        moveDownButton.textContent = "↓"
+        moveDownButton.disabled = index === raceQueue.length - 1
+
+        moveDownButton.addEventListener("click", () => {
+            socket.emit("front_desk:race_move_pressed", {
+                raceID: race.raceId,
+                direction: "down"
             })
         })
 
@@ -319,7 +360,7 @@ export function renderRaceQueue(raceQueue, socket) {
             })
         }
 
-    raceContent.append(driversList, cancelButton)
+    raceContent.append(driversList, moveUpButton, moveDownButton, cancelButton, editButton)
 
     plannedRace.append(raceSummary, raceContent)
     raceList.append(plannedRace)
@@ -331,6 +372,131 @@ export function renderRaceQueue(raceQueue, socket) {
     return raceQueueDiv
 }
 
+function createRaceEditForm(race, socket, onCancel) {
+    const form = document.createElement("div")
+    form.classList.add("race-edit-form")
+
+    const driversContainer = document.createElement("div")
+    driversContainer.classList.add("edit-drivers-list")
+
+    race.drivers.forEach(driver => {
+        const driverRow = createEditableDriverRow(
+            driver,
+            driversContainer
+        )
+
+        driversContainer.append(driverRow)
+    })
+
+    updateAvailableCars(driversContainer)
+
+    const saveButton = document.createElement("button")
+    saveButton.textContent = "Save changes"
+
+    saveButton.addEventListener("click", () => {
+        const drivers = []
+
+        driversContainer.querySelectorAll(".edit-driver-row")
+            .forEach(row => {
+                drivers.push({
+                    driverName: row.querySelector(".driver-name").value.trim(),
+                    carNumber: Number(row.querySelector(".car-number").value)
+                })
+            })
+
+        socket.emit("front_desk:race_edited", {
+            raceID: race.raceId,
+            drivers
+        })
+    })
+
+    const cancelButton = document.createElement("button")
+    cancelButton.textContent = "Cancel"
+
+    cancelButton.addEventListener("click", onCancel)
+
+    form.append(
+        driversContainer,
+        saveButton,
+        cancelButton
+    )
+
+    return form
+}
+
+function createEditableDriverRow(driver, driversContainer) {
+    const row = document.createElement("div")
+    row.classList.add("edit-driver-row")
+
+    const formControls = document.createElement("div")
+    formControls.classList.add("form-controls")
+
+    const nameInput = document.createElement("input")
+    nameInput.classList.add("driver-name")
+    nameInput.value = driver.driverName
+    nameInput.placeholder = "Driver name"
+
+    const carSelect = document.createElement("select")
+    carSelect.classList.add("carSelect", "car-number")
+
+    for (let i = 1; i <= 8; i++) {
+        const option = document.createElement("option")
+        option.value = i
+        option.textContent = `Car ${i}`
+
+        if (i === driver.carNumber) {
+            option.selected = true
+        }
+
+        carSelect.append(option)
+    }
+
+    carSelect.addEventListener("change", () => {
+        updateAvailableCars(driversContainer)
+    })
+
+    const removeButton = document.createElement("button")
+    removeButton.textContent = "Remove"
+
+    removeButton.addEventListener("click", () => {
+        row.remove()
+        updateAvailableCars(driversContainer)
+    })
+
+    formControls.append(nameInput, carSelect, removeButton)
+    row.append(formControls)
+
+    return row
+}
+
+function updateAvailableCars(driversContainer) {
+    const carSelects = [
+        ...driversContainer.querySelectorAll(".car-number")
+    ]
+
+    carSelects.forEach(currentSelect => {
+        const currentCar = Number(currentSelect.value)
+
+        const occupiedNumbers = carSelects
+            .filter(select => select !== currentSelect)
+            .map(select => Number(select.value))
+
+        currentSelect.replaceChildren()
+
+        for (let i = 1; i <= 8; i++) {
+            if (occupiedNumbers.includes(i) && i !== currentCar) {
+                continue
+            }
+
+            const option = document.createElement("option")
+            option.value = i
+            option.textContent = `Car ${i}`
+            option.selected = i === currentCar
+
+            currentSelect.append(option)
+        }
+    })
+}
 
 function showError(message) {
     const formErrMsg = document.querySelector("#formErrMsg")
