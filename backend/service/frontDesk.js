@@ -20,8 +20,8 @@ function deleteDriver(carNumber) {
 
 }
 
-function editPlannedRace(race) {
-  const raceToEdit = raceState.getEditableRaceById(race.id) 
+function editPlannedRace(raceNumb, newDrivers) {
+  const raceToEdit = raceState.editRaceByRaceNumber(raceNumb, newDrivers) 
   if (raceToEdit == null) {
     return false
   }
@@ -96,6 +96,10 @@ function moveRace(raceNumber, direction) {
   queue[targetIndex] = temp
 
   return true
+}
+
+function editRace(raceNumber, newDrivers){
+
 }
 
 module.exports = {

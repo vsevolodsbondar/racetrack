@@ -5,7 +5,8 @@ const {
   registerCurrentRace,
   getCurrentInfo,
   cancelRace,
-  moveRace
+  moveRace,
+  editPlannedRace
 } = require('../service/frontDesk.js')
 const { broadcastRaceControlInfo } = require('./raceControlSocket')
 const { persistRaceState } = require('../service/racePersist.js')
@@ -73,6 +74,14 @@ function initFrontDeskSocket(io, socket) {
   socket.on('front_desk:race_move_pressed', async ({raceNumber, direction}) => {
     moveRace(raceNumber, direction)
 
+    await persistRaceState()
+
+    broadcastInfo()
+  })
+
+  socket.on('front_desk:race_edited', async({raceNumber, drivers}) => {
+    editPlannedRace(raceNumber, drivers)
+    
     await persistRaceState()
 
     broadcastInfo()

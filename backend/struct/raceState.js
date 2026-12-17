@@ -115,14 +115,26 @@ class RaceState {
         return true
     }
 
-    getEditableRaceById(raceId) {
-        if (this.preparingRace?.raceId === raceId) {
-            return this.preparingRace
+    editRaceByRaceNumber(raceNumber, newDrivers) {
+        const race = this.raceQueue.find(
+            race => race.raceNumber === raceNumber
+        )
+
+        if (!Array.isArray(newDrivers)) return false
+
+        const drivers = new Map()
+
+        for (const driverData of newDrivers) {
+            const { carNumber, driverName } = driverData
+
+            const driver = new Driver(carNumber, driverName)
+
+            drivers.set(carNumber, driver)
         }
 
-        return this.raceQueue.find(
-            race => race.raceId === raceId
-        ) ?? null
+        race.drivers = drivers
+
+        return true
     }
 
     addDriverToRace(raceId, carNumber, driverName) {

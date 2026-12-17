@@ -232,7 +232,7 @@ export function renderRaceQueue(raceQueue, socket) {
     raceQueueDiv.classList.add("raceQueueDiv")
 
     const raceQueueTitle = document.createElement("h2")
-    raceQueueTitle.textContent = "Planned Races:"
+    raceQueueTitle.textContent = "Planned Races"
 
     const raceList = document.createElement("div")
     raceList.classList.add("race-queue")
@@ -272,80 +272,14 @@ export function renderRaceQueue(raceQueue, socket) {
         const raceContent = document.createElement("div")
         raceContent.classList.add("race-content")
 
-        const cancelButton = document.createElement("button")
-        cancelButton.textContent = "Cancel race"
-
-        let confirmationTimer = null
-        let isAwaitingConfirmation = false
-
-        cancelButton.addEventListener('click', () => {
-
-            if (!isAwaitingConfirmation) {
-                isAwaitingConfirmation = true
-                cancelButton.textContent = "Confirm race cancellation"
-
-                confirmationTimer = setTimeout(() => {
-                    isAwaitingConfirmation = false
-                    cancelButton.textContent = "Remove race"
-                    confirmationTimer = null
-                }, 3000)
-
-                return
-            }
-
-            clearTimeout(confirmationTimer)
-            confirmationTimer = null
-
-            isAwaitingConfirmation = false
-
-            socket.emit('front_desk:race_cancel_pressed', {
-                raceID: race.raceNumber
-            })
-        })
-
-        const editButton = document.createElement("button")
-        editButton.textContent = "Edit race"
-        editButton.addEventListener('click', () => {
-            driversList.hidden = true
-            editButton.disabled = true 
-
-            const editForm = createRaceEditForm(
-                race,
-                socket,
-                () => {
-                    editForm.remove()
-                    driversList.hidden = false
-                    editButton.disabled = false
-                }
-            )
-
-            raceContent.append(editForm)
-        })
-
-        const moveUpButton = document.createElement("button")
-        moveUpButton.textContent = "↑"
-        moveUpButton.disabled = index === 0
-
-        moveUpButton.addEventListener("click", () => {
-            socket.emit("front_desk:race_move_pressed", {
-                raceNumber: race.raceNumber,
-                direction: "up"
-            })
-        })
-
-        const moveDownButton = document.createElement("button")
-        moveDownButton.textContent = "↓"
-        moveDownButton.disabled = index === raceQueue.length - 1
-
-        moveDownButton.addEventListener("click", () => {
-            socket.emit("front_desk:race_move_pressed", {
-                raceNumber: race.raceNumber,
-                direction: "down"
-            })
-        })
-
         const driversList = document.createElement("ul")
         driversList.classList.add("drivers-list")
+
+        // buttons for editing
+        const cancelButton = createRaceCancelButton(race, socket)
+        const editButton = createRaceEditButton(race, socket, raceContent, driversList)
+        const moveUpButton = createMoveRaceButton(race, socket,"up", index === 0)
+        const moveDownButton = createMoveRaceButton(race, socket, "down", index === raceQueue.length - 1)
 
         if (race.drivers.length === 0) {
             const emptyDrivers = document.createElement("li")
@@ -361,11 +295,11 @@ export function renderRaceQueue(raceQueue, socket) {
             })
         }
 
-    raceContent.append(driversList, moveUpButton, moveDownButton, cancelButton, editButton)
+        raceContent.append(driversList, moveUpButton, moveDownButton, cancelButton, editButton)
 
-    plannedRace.append(raceSummary, raceContent)
-    raceList.append(plannedRace)
-})
+        plannedRace.append(raceSummary, raceContent)
+        raceList.append(plannedRace)
+        })
     }
 
     document.querySelector(".race-dashboard").append(raceQueueDiv)
@@ -406,21 +340,16 @@ function createRaceEditForm(race, socket, onCancel) {
             })
 
         socket.emit("front_desk:race_edited", {
-            raceID: race.raceId,
+            raceNumber: race.raceNumber,
             drivers
         })
     })
 
     const cancelButton = document.createElement("button")
     cancelButton.textContent = "Cancel"
-
     cancelButton.addEventListener("click", onCancel)
 
-    form.append(
-        driversContainer,
-        saveButton,
-        cancelButton
-    )
+    form.append(driversContainer, saveButton, cancelButton)
 
     return form
 }
@@ -471,9 +400,7 @@ function createEditableDriverRow(driver, driversContainer) {
 }
 
 function updateAvailableCars(driversContainer) {
-    const carSelects = [
-        ...driversContainer.querySelectorAll(".car-number")
-    ]
+    const carSelects = [...driversContainer.querySelectorAll(".car-number")]
 
     carSelects.forEach(currentSelect => {
         const currentCar = Number(currentSelect.value)
@@ -507,4 +434,74 @@ function showError(message) {
     setTimeout(() => {
         formErrMsg.classList.remove("visible")
     }, 2000)
+}
+
+function createRaceCancelButton(race, socket) {
+    const cancelButton = document.createElement("button")
+    cancelButton.textContent = "Cancel race"
+
+    let confirmationTimer = null
+    let isAwaitingConfirmation = false
+
+    cancelButton.addEventListener("click", () => {
+        if (!isAwaitingConfirmation) {
+            isAwaitingConfirmation = true
+            cancelButton.textContent = "Confirm race cancellation"
+
+            confirmationTimer = setTimeout(() => {
+                isAwaitingConfirmation = false
+                cancelButton.textContent = "Cancel race"
+                confirmationTimer = null
+            }, 3000)
+
+            return
+        }
+
+        clearTimeout(confirmationTimer)
+        confirmationTimer = null
+        isAwaitingConfirmation = false
+
+        socket.emit("front_desk:race_cancel_pressed", {
+            raceID: race.raceNumber
+        })
+    })
+
+    return cancelButton
+}
+
+function createRaceEditButton(race, socket, raceContent, driversList) {
+    const editButton = document.createElement("button")
+    editButton.textContent = "Edit race"
+
+    editButton.addEventListener("click", () => {
+        driversList.hidden = true
+        editButton.disabled = true
+
+        const editForm = createRaceEditForm(race, socket, () => {
+            editForm.remove()
+            driversList.hidden = false
+            editButton.disabled = false
+        })
+
+        raceContent.append(editForm)
+    })
+
+    return editButton
+}
+
+function createMoveRaceButton(race, socket, direction, disabled = false) {
+    const buttonText = direction === "up" ? "↑" : "↓"
+
+    const button = document.createElement("button")
+    button.textContent = buttonText
+    button.disabled = disabled
+
+    button.addEventListener("click", () => {
+        socket.emit("front_desk:race_move_pressed", {
+            raceNumber: race.raceNumber,
+            direction
+        })
+    })
+
+    return button
 }
