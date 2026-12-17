@@ -5,7 +5,7 @@ const {
   endSession
 } = require('../service/raceControl.js')
 const { getCurrentInfo } = require('../service/frontDesk.js')
-const { persistRaceState } = require('../service/raceState.js')
+const { persistRaceState } = require('../service/racePersist.js')
 const { broadcastNextRaceInfo } = require(`./nextRaceSocket.js`)
 const { broadcastLapLineInfo } = require('./lapLineTrackerSocket.js')
 const { broadcastLeaderboardInfo } = require('./leaderBoardSocket.js')

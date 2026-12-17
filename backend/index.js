@@ -2,7 +2,7 @@ const app = require('./app')
 const config = require('./config')
 const http = require('http')
 const { initSocket } = require('./socket/index.js')
-const { initRaceState } = require('./service/raceState.js')
+const { initRaceState } = require('./service/racePersist.js')
 
 
 const startServer = async () => {

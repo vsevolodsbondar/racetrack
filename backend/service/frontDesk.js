@@ -20,6 +20,17 @@ function deleteDriver(carNumber) {
 
 }
 
+function editPlannedRace(raceNumb, newDrivers) {
+  const raceToEdit = raceState.editRaceByRaceNumber(raceNumb, newDrivers) 
+  if (raceToEdit == null) {
+    return false
+  }
+}
+
+function cancelRace(raceID) {
+  return raceState.cancelRace(raceID)
+}
+
 function registerCurrentRace() {
   return raceState.registerRace() 
 }
@@ -57,4 +68,47 @@ function getCurrentInfo() {
   }
 }
 
-module.exports = {registerDriver, deleteDriver, registerNewRace, getCurrentInfo, registerCurrentRace}
+function moveRace(raceNumber, direction) {
+  const currentIndex = raceState.raceQueue.findIndex(
+    race => race.raceNumber === raceNumber
+  )
+
+  if (currentIndex === -1) return false
+
+  let targetIndex
+
+  if (direction === "up") {
+    targetIndex = currentIndex - 1
+  } else if (direction === "down") {
+    targetIndex = currentIndex + 1
+  } else {
+    return false
+  }
+
+  if (targetIndex < 0 || targetIndex >= raceState.raceQueue.length) {
+    return false
+  }
+
+  const queue = raceState.raceQueue
+
+  const temp = queue[currentIndex]
+  queue[currentIndex] = queue[targetIndex]
+  queue[targetIndex] = temp
+
+  return true
+}
+
+function editRace(raceNumber, newDrivers){
+
+}
+
+module.exports = {
+  registerDriver, 
+  deleteDriver, 
+  registerNewRace, 
+  getCurrentInfo, 
+  registerCurrentRace, 
+  editPlannedRace, 
+  cancelRace,
+  moveRace
+}
