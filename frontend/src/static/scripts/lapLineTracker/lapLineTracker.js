@@ -2,7 +2,6 @@ import authenticate from '../auth/auth.js'
 
 import {
   createTrackerView,
-  renderActiveRaceInfo,
   renderRegisterLineCrossBlock,
 } from './lapLineTrackerView.js'
 
@@ -19,7 +18,6 @@ async function enterDesk() {
     })
 
     socket.on('lap_line_tracker:updated', (data) => {
-      renderActiveRaceInfo(data)
       renderRegisterLineCrossBlock(socket, data)
     })
 }

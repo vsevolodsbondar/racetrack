@@ -14,55 +14,16 @@ export function createTrackerView() {
     const dashboard = document.createElement("div")
     dashboard.classList.add("lap-line-dashboard")
 
-    const currRaceInfoTracker = document.createElement("section")
-    currRaceInfoTracker.classList.add("currRaceInfoTracker")
-
     const lapLineRegButtons = document.createElement("section")
     lapLineRegButtons.classList.add("lapLineRegButtons")
 
-    dashboard.append(currRaceInfoTracker, lapLineRegButtons)
+    dashboard.append(lapLineRegButtons)
     lapLineTrackersDiv.append(dashboard)
     document.body.append(lapLineTrackersDiv)
 
     return lapLineTrackersDiv
 }
 
-export function renderActiveRaceInfo(activeRaceInfo) {
-    const infoWindow = document.querySelector(".currRaceInfoTracker")
-    infoWindow.replaceChildren()
-
-    if (!activeRaceInfo) {
-        const emptyMessage = document.createElement("p")
-        emptyMessage.textContent = "No active race."
-        infoWindow.append(emptyMessage)
-        return
-    }
-
-    const title = document.createElement("h2")
-    title.textContent = `Race #${activeRaceInfo.raceNumber}`
-
-    const subtitle = document.createElement("p")
-    subtitle.classList.add("panel-subtitle")
-    subtitle.textContent = "Drivers on track"
-
-    const list = document.createElement("ul")
-
-    for (const driver of activeRaceInfo.drivers) {
-        const li = document.createElement("li")
-
-        const carNumber = document.createElement("span")
-        carNumber.classList.add("car-number")
-        carNumber.textContent = `#${driver.carNumber}`
-
-        const driverName = document.createElement("span")
-        driverName.textContent = driver.driverName
-
-        li.append(carNumber, driverName)
-        list.append(li)
-    }
-
-    infoWindow.append(title, subtitle, list)
-}
 
 export function renderRegisterLineCrossBlock(socket, activeRaceInfo) {
     const buttonsBlock = document.querySelector(".lapLineRegButtons")
