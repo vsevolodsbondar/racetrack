@@ -4,9 +4,14 @@ h1 {
 
 /* panel */
 #raceControlContent {
-    max-width: 600px;
+    box-sizing: border-box;
+
+    width: 100%;
+    max-width: 1200px;
+
     margin: 0 auto;
     padding: 22px;
+
     background: var(--bg-panel);
     border: 1px solid var(--border);
     border-top: 3px solid var(--accent);
@@ -16,4 +21,194 @@ h1 {
 #raceControlError {
     text-align: center;
     color: var(--danger);
+}
+
+/* =========================================
+   NEXT RACE
+========================================= */
+
+
+/* Drivers section */
+
+.next-race-drivers {
+    padding: 22px;
+
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.next-race-drivers h3 {
+    margin: 0 0 16px;
+    color: var(--text-main);
+    font-size: 19px;
+}
+
+/* Drivers list */
+
+.next-race-drivers-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.next-race-drivers-list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 65px;
+    padding: 12px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    font-size: 15px;
+    font-weight: 500;
+
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.next-race-drivers-list li:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+}
+
+/* Car number */
+
+.next-race-drivers-list .car-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 16px;
+}
+
+/* Driver name */
+
+.next-race-drivers-list .driver-name {
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+/* Start button */
+
+.start-race-button {
+    display: block;
+    box-sizing: border-box;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    min-height: 65px;
+
+    margin: 20px 0 0;
+    padding: 12px;
+
+    border: none;
+    border-radius: 9px;
+
+    background: var(--accent);
+    color: white;
+
+    font-size: 18px;
+    font-weight: 800;
+
+    cursor: pointer;
+    touch-action: manipulation;
+
+    transition: background 0.2s, transform 0.15s;
+}
+
+.start-race-button:hover {
+    background: var(--accent-hover);
+}
+
+.start-race-button:active {
+    transform: scale(0.98);
+}
+
+/* Flag buttons */
+.flag-button {
+    display: block;
+    box-sizing: border-box;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    min-height: 65px;
+    margin: 12px 0 0;
+    padding: 14px;
+
+    border: none;
+    border-radius: 9px;
+
+    color: white;
+    font-size: 18px;
+    font-weight: 800;
+    text-align: center;
+
+    cursor: pointer;
+    touch-action: manipulation;
+
+    transition: filter 0.2s, transform 0.15s;
+}
+
+.flag-button:hover {
+    filter: brightness(1.1);
+}
+
+.flag-button:active {
+    transform: scale(0.98);
+}
+
+/* Flag colors */
+.flag-safe {
+    background: #198754;
+}
+
+.flag-hazard {
+    background: #ffc107;
+    color: #212529;
+}
+
+.flag-danger {
+    background: #dc3545;
+}
+
+.flag-finish {
+    background: #343a40;
+}
+
+@media (max-width: 600px) {
+    #raceControlContent {
+        padding: 14px;
+    }
+
+    .flag-button {
+        width: 100%;
+        min-height: 85px;
+        margin: 14px 0 0;
+        font-size: 23px;
+    }
 }

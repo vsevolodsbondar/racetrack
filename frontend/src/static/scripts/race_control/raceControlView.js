@@ -45,20 +45,41 @@ function renderNextRace(content, nextRace, socket) {
     const title = document.createElement("h2")
     title.textContent = `Next race #${nextRace.raceNumber}`
 
-    const list = document.createElement("ul")
+    const driversSection = document.createElement("section")
+    driversSection.classList.add("next-race-drivers")
+
+    const driversTitle = document.createElement("h3")
+    driversTitle.textContent = "Registered drivers"
+
+    const driversList = document.createElement("ul")
+    driversList.classList.add("next-race-drivers-list")
+
     for (const driver of nextRace.drivers) {
         const item = document.createElement("li")
-        item.textContent = `Car ${driver.carNumber}: ${driver.driverName}`
-        list.append(item)
+
+        const carNumber = document.createElement("span")
+        carNumber.classList.add("car-number")
+        carNumber.textContent = `#${driver.carNumber}`
+
+        const driverName = document.createElement("span")
+        driverName.classList.add("driver-name")
+        driverName.textContent = driver.driverName
+
+        item.append(carNumber, driverName)
+        driversList.append(item)
     }
 
+    driversSection.append(driversTitle, driversList)
+
     const startButton = document.createElement("button")
+    startButton.classList.add("start-race-button")
     startButton.textContent = "Start race"
+
     startButton.addEventListener("click", () => {
         socket.emit("race_control:start_race")
     })
 
-    content.append(title, list, startButton)
+    content.append(title, driversSection, startButton)
 }
 
 // if race is running show buttons for flags, current flag and timer
@@ -76,10 +97,14 @@ function renderRunningRace(content, race, socket) {
 
     for (const { flag, label } of FLAG_BUTTONS) {
         const button = document.createElement("button")
+
+        button.classList.add("flag-button", `flag-${flag}`)
         button.textContent = label
+
         button.addEventListener("click", () => {
             socket.emit("race_control:set_flag", flag)
         })
+
         content.append(button)
     }
 }
