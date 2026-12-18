@@ -1,3 +1,79 @@
+# Racetrack
+
+A real-time race management application built with Node.js, Express, Socket.IO, and Redis.
+
+Racetrack provides multiple interfaces for managing race sessions, registering drivers, controlling race flags, tracking lap-line crossings, and displaying race results.
+
+## Features
+
+- Race creation and driver registration.
+- Race queue management.
+- Real-time communication using Socket.IO.
+- Race control and flag management.
+- Lap-line crossing registration.
+- Live leaderboard updates.
+- Next race information display.
+- Session-based authentication using Redis.
+- Race state persistence.
+
+
+## Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone https://gitea.kood.tech/vsevolodbondar/info-screens
+```
+
+### 2. Configure environment variables
+
+```
+cd ./backend
+```
+Use .env example file and rename it to .env .
+
+### 3. Install backend dependencies
+
+```bash
+cd backend
+npm install
+```
+
+### 4. Start Redis and server using Docker
+
+Redis runs in a Docker container and does not need to be installed locally.
+
+Start the Redis service:
+
+```bash
+docker compose up -d redis
+
+OR 
+
+docker compose up -d to run both containers of backend and redis
+```
+
+### 5. Open the application
+
+Open the frontend in your browser using the configured application routes.
+
+For example:
+
+```text
+http://localhost:8080/front-desk
+```
+
+Other application interfaces include:
+- Race Control : http://localhost:8080/race-control
+- Lap Line Tracker : http://localhost:8080/lap-line-tracker
+- Leaderboard : http://localhost:8080/leader-board
+- Next Race : http://localhost:8080/next-race
+- Race countdown : http://localhost:8080/race-countdown 
+
+Access to the interfaces is protected by session-based authentication.
+
+---
+
 ## AI addition: race simulator
 
 ### What it is
