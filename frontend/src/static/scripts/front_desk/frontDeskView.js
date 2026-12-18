@@ -30,9 +30,9 @@ export function createRaceSessionsView() {
     return raceSessionsDiv
 }
 
+
 export function renderInfo(currRaceInfo, socket) {
     const infoWindow = document.querySelector(".formParts")
-    // infoWindow.classList.add("info-window")
     infoWindow.replaceChildren()
 
     if (!currRaceInfo) return
@@ -40,35 +40,55 @@ export function renderInfo(currRaceInfo, socket) {
     const title = document.createElement("h3")
     title.classList.add("race_number")
     title.textContent = `Race #${currRaceInfo.raceNumber}`
-    
-    infoWindow.append(title)
+
+    const driversSection = document.createElement("section")
+    driversSection.classList.add("current-race-drivers")
+
+    const driversList = document.createElement("ul")
+    driversList.classList.add("current-race-drivers-list")
 
     if (currRaceInfo.drivers.length === 0) {
-        infoWindow.append("No drivers yet")
+        const emptyMessage = document.createElement("p")
+        emptyMessage.classList.add("empty-message")
+        emptyMessage.textContent = "No drivers registered yet."
+
+        driversSection.append(emptyMessage)
+        infoWindow.append(title, driversSection)
         return
     }
 
-    const list = document.createElement("ul")
+    for (const driver of currRaceInfo.drivers) {
+        const item = document.createElement("li")
 
-    for (const d of currRaceInfo.drivers) {
-        const li = document.createElement("li")
-        li.textContent = `Car ${d.carNumber}: ${d.driverName}`
-        list.append(li)
+        const carNumber = document.createElement("span")
+        carNumber.classList.add("car-number")
+        carNumber.textContent = `#${driver.carNumber}`
+
+        const driverName = document.createElement("span")
+        driverName.classList.add("driver-name")
+        driverName.textContent = driver.driverName
+
+        item.append(carNumber, driverName)
+        driversList.append(item)
     }
+
+    driversSection.append(driversList)
 
     const registerRaceButton = document.createElement("button")
     registerRaceButton.textContent = "Register race"
 
-    registerRaceButton.addEventListener('click', () => {
+    registerRaceButton.addEventListener("click", () => {
         if (currRaceInfo.drivers.length < 2) {
             showError("Minimum 2 drivers has to be registered.")
             return
         }
-        socket.emit('front_desk:register_race_pressed')
+
+        socket.emit("front_desk:register_race_pressed")
     })
 
-    infoWindow.append(list, registerRaceButton)
+    infoWindow.append(title, driversSection, registerRaceButton)
 }
+
 
 export function renderNewRaceButton(socket, currRaceInfo) {
     const raceSessionView = document.querySelector(".formParts")
@@ -225,7 +245,6 @@ export function renderDriverForms(socket, currRaceInfo) {
 }
 
 export function renderRaceQueue(raceQueue, socket) {
-    console.log("raceQueue", raceQueue)
     document.querySelector(".raceQueueDiv")?.remove()
 
     const raceQueueDiv = document.createElement("section")

@@ -163,6 +163,95 @@
 .raceSessionManaging h2 {
     color: var(--accent);
 }
+
+
+/* Current race drivers */
+
+.current-race-drivers {
+    padding: 22px;
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.current-race-drivers h3 {
+    margin: 0 0 16px;
+    color: var(--text-main);
+    font-size: 19px;
+}
+
+/* Drivers list */
+
+.current-race-drivers-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.current-race-drivers-list li {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    min-height: 65px;
+    padding: 12px;
+
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+
+    transition: background 0.2s, border-color 0.2s;
+}
+
+.current-race-drivers-list li:hover {
+    background: var(--bg-hover);
+    border-color: var(--accent);
+}
+
+.current-race-drivers-list .car-number {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+
+    width: 42px;
+    height: 42px;
+
+    background: var(--bg-hover);
+    border: 1px solid var(--border);
+    border-radius: 7px;
+
+    color: var(--accent);
+    font-weight: 800;
+    font-size: 16px;
+}
+
+.current-race-drivers-list .driver-name {
+    color: var(--text-main);
+    font-size: 16px;
+    font-weight: 600;
+    overflow-wrap: anywhere;
+}
+
+@media (max-width: 600px) {
+    .current-race-drivers {
+        padding: 14px;
+    }
+
+    .current-race-drivers-list {
+        grid-template-columns: 1fr;
+    }
+
+    .current-race-drivers-list li {
+        min-height: 70px;
+    }
+}
+
 .info-window h3 {
     color: #64a7ff;
     font-size: 22px;
