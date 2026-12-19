@@ -304,39 +304,55 @@
    MOBILE
 ========================================= */
 
-@media (max-width: 550px) {
+@media (max-width: 550px), (orientation: landscape) and (max-height: 500px) {
+
+    .lap_line_title {
+        margin: 4px 0 8px;
+        font-size: 22px;
+    }
 
     #lapLineTrackersDiv {
-        padding: 8px;
+        padding: 4px;
     }
 
     .lapLineRegButtons {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 12px;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px;
     }
 
     .lapLineRegButtons h2 {
-        font-size: 21px;
+        font-size: 18px;
+    }
+
+    .panel-subtitle {
+        margin: -6px 0 0;
+        font-size: 12px;
     }
 
     .line-cross-driver {
-        min-height: 145px;
-        padding: 15px;
-        gap: 14px;
+        min-height: 0;
+        padding: 8px;
+        gap: 8px;
     }
 
     .driver-ident .car-number-badge {
-        width: 44px;
-        height: 44px;
-        font-size: 19px;
+        width: 34px;
+        height: 34px;
+        font-size: 16px;
     }
 
     .driver-ident .driver-name {
-        font-size: 15px;
+        font-size: 14px;
     }
 
     .line-cross-button {
         min-height: 60px;
-        font-size: 15px;
+        font-size: 13px;
+    }
+}
+
+@media (orientation: landscape) and (max-height: 500px) {
+    .lapLineRegButtons {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
     }
 }

@@ -2,6 +2,8 @@
 const STATUS_RUNNING = "running"
 const STATUS_FINISHING = "finishing"
 
+let lastTimerText = ""
+
 const FLAG_BUTTONS = [
     { flag: "safe", label: "Safe" },
     { flag: "hazard", label: "Hazard" },
@@ -89,6 +91,7 @@ function renderRunningRace(content, race, socket) {
 
     const timer = document.createElement("p")
     timer.id = "raceTimer"
+    timer.textContent = lastTimerText
 
     const currentFlag = document.createElement("p")
     currentFlag.textContent = `Current flag: ${race.raceFlag}`
@@ -141,14 +144,14 @@ function renderFinishingRace(content, race, socket) {
 
 // timer ONLY shows if the race is RUNNING
 export function renderTimer(remainingMs) {
-    const timer = document.querySelector("#raceTimer")
-    if (!timer) return
-
     const totalSeconds = Math.ceil(remainingMs / 1000)
     const minutes = Math.floor(totalSeconds / 60)
     const seconds = totalSeconds % 60
 
-    timer.textContent = `${minutes}:${String(seconds).padStart(2, "0")}`
+    lastTimerText = `${minutes}:${String(seconds).padStart(2, "0")}`
+
+    const timer = document.querySelector("#raceTimer")
+    if (timer) timer.textContent = lastTimerText
 }
 
 export function showError(message) {

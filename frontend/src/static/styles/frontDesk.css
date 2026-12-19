@@ -559,3 +559,15 @@
 .error-message.visible {
     opacity: 1;
 }
+@media (max-width: 600px) {
+    .form-controls {
+        flex-wrap: wrap;
+    }
+
+    .form-controls input,
+    .form-controls .carSelect {
+        flex: 1 1 120px;
+        min-width: 0;
+        margin: 0;
+    }
+}
