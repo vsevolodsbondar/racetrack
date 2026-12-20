@@ -24,7 +24,6 @@ export function createTrackerView() {
     return lapLineTrackersDiv
 }
 
-
 export function renderRegisterLineCrossBlock(socket, activeRaceInfo) {
     const buttonsBlock = document.querySelector(".lapLineRegButtons")
     buttonsBlock.replaceChildren()
@@ -33,7 +32,8 @@ export function renderRegisterLineCrossBlock(socket, activeRaceInfo) {
         crossingStates.clear()
         renderedRaceNumber = null
 
-        const emptyMessage = document.createElement("p")
+        const emptyMessage = document.createElement("h2")
+        emptyMessage.classList.add("no-race-title")
         emptyMessage.textContent = "Waiting for the next race..."
         buttonsBlock.append(emptyMessage)
 
@@ -46,15 +46,6 @@ export function renderRegisterLineCrossBlock(socket, activeRaceInfo) {
         renderedRaceNumber = activeRaceInfo.raceNumber
     }
 
-    const title = document.createElement("h2")
-    title.textContent = "Register line crossing"
-
-    const subtitle = document.createElement("p")
-    subtitle.classList.add("panel-subtitle")
-    subtitle.textContent = "Press when a car crosses the finish line."
-
-    buttonsBlock.append(title, subtitle)
-
     for (const driver of activeRaceInfo.drivers) {
         const driverRow = createDriverRow(
             socket,
@@ -65,7 +56,6 @@ export function renderRegisterLineCrossBlock(socket, activeRaceInfo) {
         buttonsBlock.append(driverRow)
     }
 }
-
 
 function createDriverRow(socket, driver, raceNumber) {
     const driverRow = document.createElement("div")

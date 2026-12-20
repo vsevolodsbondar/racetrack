@@ -45,7 +45,7 @@ function renderNextRace(content, nextRace, socket) {
     }
 
     const title = document.createElement("h2")
-    title.textContent = `Next race #${nextRace.raceNumber}`
+    title.textContent = `Next race: #${nextRace.raceNumber}`
 
     const driversSection = document.createElement("section")
     driversSection.classList.add("next-race-drivers")
