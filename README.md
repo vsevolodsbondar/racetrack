@@ -68,7 +68,10 @@ Other application interfaces include:
 - Lap Line Tracker : http://localhost:8080/lap-line-tracker
 - Leaderboard : http://localhost:8080/leader-board
 - Next Race : http://localhost:8080/next-race
-- Race countdown : http://localhost:8080/race-countdown 
+- Race countdown : http://localhost:8080/race-countdown
+- Race Flags : http://localhost:8080/race-flags
+
+Leaderboard, Next Race, Race countdown and Race Flags are screens for the track. Each has a "Full screen" button in the top right corner, it hides once the page is in full screen mode.
 
 Access to the interfaces is protected by session-based authentication.
 
