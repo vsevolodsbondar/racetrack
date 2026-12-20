@@ -68,9 +68,43 @@ Other application interfaces include:
 - Lap Line Tracker : http://localhost:8080/lap-line-tracker
 - Leaderboard : http://localhost:8080/leader-board
 - Next Race : http://localhost:8080/next-race
-- Race countdown : http://localhost:8080/race-countdown 
+- Race countdown : http://localhost:8080/race-countdown
+- Race Flags : http://localhost:8080/race-flags
+
+Leaderboard, Next Race, Race countdown and Race Flags are screens for the track. Each has a "Full screen" button in the top right corner, it hides once the page is in full screen mode.
 
 Access to the interfaces is protected by session-based authentication.
+
+---
+
+## Project structure
+
+```text
+backend/            Node.js server (Express + Socket.IO)
+  index.js          entry point, checks access keys and starts the server
+  app.js            routes for the interfaces, static files
+  socket/           Socket.IO events, one file per interface
+  handler/          what to do on each event
+  service/          race logic, countdown timer, saving state
+  struct/           race state classes (race, driver, lap)
+  data/             saved race state (racetrack.json)
+frontend/           one HTML page per interface
+  src/static/       scripts and styles for the pages
+docs/               notes on authentication, races and socket events
+simulator/          AI addition, separate program (see below)
+docker-compose.yml  Redis and backend containers
+```
+
+## Bonuses
+
+- System state is saved to `backend/data/racetrack.json`. After a server restart the race queue, the current race and its laps are back, and the timer keeps counting to the same end time.
+- The receptionist picks a car (1 to 8) for each driver, only free cars are offered.
+- After entering the access key the browser gets a session cookie (sessions are kept in Redis), so a page reload does not ask for the key again.
+- The Lap-line Tracker shows if the server accepted each crossing, and after the Finish flag a car's button turns into "FINISHED" once it crosses the line.
+- Race Control works on a phone, the Lap-line Tracker on a tablet in both orientations, Front Desk on small screens too.
+- Leader Board, Next Race, Race countdown and Race Flags have a full screen button.
+- The project can be started with Docker (`docker compose up -d`).
+- Race simulator, see the AI addition section below.
 
 ---
 
