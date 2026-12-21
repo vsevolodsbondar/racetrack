@@ -25,20 +25,20 @@ export function createLeaderboardView() {
     return lapLineTrackersDiv
 }
 
-export function renderActiveRaceInfo(activeRaceInfo) {
+export function renderRaceInfo(raceInfo) {
     const infoWindow = document.querySelector(".carsAndDrivers")
     infoWindow.replaceChildren()
 
-    if (!activeRaceInfo) return
+    if (!raceInfo) return
 
     const title = document.createElement("h2")
-    title.textContent = `Race #${activeRaceInfo.raceNumber} is going!`
+    title.textContent = `Race #${raceInfo.raceNumber}`
     infoWindow.append(title)
 
     const lapGroups = new Map()
     const finishedDrivers = []
 
-    for (const driver of activeRaceInfo.drivers) {
+    for (const driver of raceInfo.drivers) {
         if (driver.finishedAt != null) {
             finishedDrivers.push(driver)
             continue
@@ -101,11 +101,11 @@ export function renderActiveRaceInfo(activeRaceInfo) {
     }
 }
 
-export function renderFastestLaps(activeRaceInfo) {
+export function renderFastestLaps(raceInfo) {
     const fastestLapsSection = document.querySelector(".fastestLaps")
     fastestLapsSection.replaceChildren()
 
-    if (!activeRaceInfo) return
+    if (!raceInfo) return
 
     const title = document.createElement("h2")
     title.textContent = "Fastest laps"
@@ -114,7 +114,7 @@ export function renderFastestLaps(activeRaceInfo) {
     driversList.classList.add("fastest-laps-list")
 
     // Sort drivers by fastest lap
-    const sortedDrivers = [...activeRaceInfo.drivers].sort((a, b) => {
+    const sortedDrivers = [...raceInfo.drivers].sort((a, b) => {
         // Drivers without completed laps go to the bottom
         if (a.fastestLap == null && b.fastestLap == null) {
             return a.carNumber - b.carNumber
@@ -177,18 +177,18 @@ const flagsMap = new Map([
     ["finish", "flag-finish"]
 ])
 
-export function renderFlags(activeRaceInfo) {    
+export function renderFlags(raceInfo) {    
     const flagStatus = document.querySelector(".flagStatus")
     flagStatus.replaceChildren()
 
-    if (!activeRaceInfo) return
+    if (!raceInfo) return
 
     const flagBlock = document.createElement("div")
     flagBlock.textContent = `Current flag:`
     const flag = document.createElement("div")
     flag.classList.add("flag_style")
 
-    flag.classList.add(flagsMap.get(activeRaceInfo.raceFlag))
+    flag.classList.add(flagsMap.get(raceInfo.raceFlag))
 
     flagBlock.appendChild(flag)
     flagStatus.appendChild(flagBlock)

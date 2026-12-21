@@ -2,7 +2,7 @@ import authenticate from '../auth/auth.js'
 
 import {
   createLeaderboardView,
-  renderActiveRaceInfo,
+  renderRaceInfo,
   renderFastestLaps,
   renderRemainingRaceTime,
   renderFlags,
@@ -29,9 +29,9 @@ async function enterLeaderBoard() {
     })
 
     socket.on('leaderboard_info:updated', (data) => {
-      renderActiveRaceInfo(data.activeRaceInfo)
-      renderFastestLaps(data.activeRaceInfo)
-      renderFlags(data.activeRaceInfo)
+      renderRaceInfo(data.raceInfo)
+      renderFastestLaps(data.raceInfo)
+      renderFlags(data.raceInfo)
       renderRemainingRaceTime()
     })
 

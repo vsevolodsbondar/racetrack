@@ -1,8 +1,20 @@
 const { raceState } = require('../struct/raceState')
 
 function getLeaderboardInfo() {
-  function mapDrivers(race) {
-    return [...race.drivers.values()]
+  const raceToDisplay = raceState.activeRace ?? raceState.passedRaces.at(-1) ?? null
+
+  return {
+    raceInfo: mapRaceInfo(raceToDisplay)
+  }
+}
+
+function mapRaceInfo(race) {
+  if (!race) return null
+
+  return {
+    raceNumber: race.raceNumber,
+    raceFlag: race.raceFlag,
+    drivers: [...race.drivers.values()]
       .sort((a, b) => a.carNumber - b.carNumber)
       .map(d => ({
         carNumber: d.carNumber,
@@ -11,16 +23,6 @@ function getLeaderboardInfo() {
         fastestLap: d.fastestLapMs,
         finishedAt: d.finishedAt
       }))
-  }
-
-  const activeRaceInfo = raceState.activeRace ? {
-    raceNumber: raceState.activeRace.raceNumber,
-    raceFlag: raceState.activeRace.raceFlag,
-    drivers: mapDrivers(raceState.activeRace),
-  } : null
-
-  return {
-    activeRaceInfo,
   }
 }
 
