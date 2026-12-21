@@ -2,9 +2,6 @@
 .front-desk {
     min-height: 100vh;
     padding: 24px;
-    background:
-        radial-gradient(ellipse at top right, #29202a 0%, transparent 40%),
-        var(--bg-main);
 }
 
 /* HEADER */
@@ -43,27 +40,22 @@
     box-shadow: 0 8px 25px rgba(0, 0, 0, 0.2);
 }
 
-.raceSessionManaging,
 .info-window,
 .raceQueueDiv {
     display: flex;
     flex-direction: column;
-    gap: 16px;
+    
 }
 
 .raceSessionManaging {
-    border-top: 3px solid var(--accent);
     display: flex;
     flex-direction: column;
     align-items:flex-start;
+    gap: 16px;
 }
 
 .info-window {
     border-top: 3px solid #438eea;
-}
-
-.raceQueueDiv {
-    border-top: 3px solid var(--success);
 }
 
 /* HEADINGS */
@@ -159,11 +151,6 @@
 }
 
 /* CURRENT RACE */
-
-.raceSessionManaging h2 {
-    color: var(--accent);
-}
-
 
 /* Current race drivers */
 
@@ -312,17 +299,8 @@
     display: none;
 }
 
-.race-summary::after {
-    content: "+";
-    grid-area: arrow;
-    color: var(--accent);
-    font-size: 20px;
-    font-weight: 700;
-    text-align: center;
-}
-
 .planned-race[open] .race-summary::after {
-    content: "−";
+    content: "˄";
 }
 
 .race-summary:hover {
@@ -493,14 +471,14 @@
 }
 
 .race-summary::after {
-    content: "+";
+    content: "˅";
     color: var(--accent);
     font-size: 20px;
     margin-left: auto;
 }
 
 .planned-race[open] .race-summary::after {
-    content: "−";
+    content: "˄";
 }
 
 .race-summary:hover {

@@ -18,11 +18,7 @@ export function createRaceSessionsView() {
     const raceInfo = document.createElement("div")
     raceInfo.classList.add("raceInfo")
 
-    const formErrMsg = document.createElement("p")
-    formErrMsg.id = "formErrMsg"
-    formErrMsg.classList.add("error-message")
-
-    raceSessionManaging.append(managingTitle, formParts, raceInfo, formErrMsg)
+    raceSessionManaging.append(managingTitle, formParts, raceInfo)
     dashboard.append(raceSessionManaging)
     raceSessionsDiv.append(dashboard)
     document.body.append(raceSessionsDiv)
@@ -111,6 +107,10 @@ export function renderNewRaceButton(socket, currRaceInfo) {
 export function createDriverRegistrationForm(socket, drivers) {
     const raceSessionView = document.querySelector(".formParts")
 
+    const formErrMsg = document.createElement("p")
+    formErrMsg.id = "formErrMsg"
+    formErrMsg.classList.add("error-message")
+
     const regForm = document.createElement("div")
     regForm.classList.add("driverAddingForm")
 
@@ -149,7 +149,7 @@ export function createDriverRegistrationForm(socket, drivers) {
 
     regDriver.addEventListener('click', () => {
         if (nameInput.value.trim() === "" || nameInput.value.trim().length < 2) {
-            showError("Invalid driver name!")
+            showError("Name should have at least 2 symbols.")
             return
         }
 
@@ -179,7 +179,7 @@ export function createDriverRegistrationForm(socket, drivers) {
     formControls.append(nameInput, carSelect, regDriver)
     containerForRegFormParts.append(formDescription, formControls)
     regForm.append(containerForRegFormParts)
-    raceSessionView.append(regForm)
+    raceSessionView.append(formErrMsg, regForm)
 }
 
 export function createDriverDeletionForm(socket, drivers) {
@@ -295,8 +295,8 @@ export function renderRaceQueue(raceQueue, socket) {
         driversList.classList.add("drivers-list")
 
         // buttons for editing
-        const cancelButton = createRaceCancelButton(race, socket)
         const editButton = createRaceEditButton(race, socket, raceContent, driversList)
+        const cancelButton = createRaceCancelButton(race, socket)
         const moveUpButton = createMoveRaceButton(race, socket,"up", index === 0)
         const moveDownButton = createMoveRaceButton(race, socket, "down", index === raceQueue.length - 1)
 
@@ -314,7 +314,7 @@ export function renderRaceQueue(raceQueue, socket) {
             })
         }
 
-        raceContent.append(driversList, moveUpButton, moveDownButton, cancelButton, editButton)
+        raceContent.append(driversList, moveUpButton, moveDownButton, editButton, cancelButton)
 
         plannedRace.append(raceSummary, raceContent)
         raceList.append(plannedRace)
