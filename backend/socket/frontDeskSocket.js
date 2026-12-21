@@ -69,6 +69,7 @@ function initFrontDeskSocket(io, socket) {
     await persistRaceState()
 
     broadcastInfo()
+    broadcastNextRaceInfo(io)
   })
 
   socket.on('front_desk:race_move_pressed', async ({raceNumber, direction}) => {
