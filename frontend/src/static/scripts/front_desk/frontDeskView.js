@@ -360,7 +360,21 @@ function createRaceEditForm(race, socket, onCancel) {
                     driverName: row.querySelector(".driver-name").value.trim(),
                     carNumber: Number(row.querySelector(".car-number").value)
                 })
-            })
+            }) 
+
+        const seen = new Set()
+        const hasDuplicate = drivers.some(driver => {
+            if(seen.has(driver.driverName)) {
+                return true
+            } 
+            seen.add(driver.driverName)
+            return false
+        })
+
+        if (hasDuplicate) {
+            showEditError("Drivers can't have the same name")
+            return
+        }
 
         socket.emit("front_desk:race_edited", {
             raceNumber: race.raceNumber,
