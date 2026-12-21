@@ -330,13 +330,17 @@ function createRaceEditForm(race, socket, onCancel) {
     const form = document.createElement("div")
     form.classList.add("race-edit-form")
 
+    const formErrMsg = document.createElement("p")
+    formErrMsg.id = "editFormErrMsg"
+    formErrMsg.classList.add("error-message")
+
     const driversContainer = document.createElement("div")
     driversContainer.classList.add("edit-drivers-list")
 
     race.drivers.forEach(driver => {
         const driverRow = createEditableDriverRow(
             driver,
-            driversContainer
+            driversContainer,
         )
 
         driversContainer.append(driverRow)
@@ -368,7 +372,7 @@ function createRaceEditForm(race, socket, onCancel) {
     cancelButton.textContent = "Cancel"
     cancelButton.addEventListener("click", onCancel)
 
-    form.append(driversContainer, saveButton, cancelButton)
+    form.append(formErrMsg, driversContainer, saveButton, cancelButton)
 
     return form
 }
@@ -408,6 +412,13 @@ function createEditableDriverRow(driver, driversContainer) {
     removeButton.textContent = "Remove"
 
     removeButton.addEventListener("click", () => {
+        const currentDriversCount = driversContainer.querySelectorAll(".edit-driver-row").length
+
+        if (currentDriversCount <= 2) {
+            showEditError("Race can't have less than 2 drivers.")
+            return
+        }
+
         row.remove()
         updateAvailableCars(driversContainer)
     })
@@ -447,6 +458,16 @@ function updateAvailableCars(driversContainer) {
 
 function showError(message) {
     const formErrMsg = document.querySelector("#formErrMsg")
+    formErrMsg.textContent = message
+    formErrMsg.classList.add("visible")
+
+    setTimeout(() => {
+        formErrMsg.classList.remove("visible")
+    }, 2000)
+}
+
+function showEditError(message) {
+    const formErrMsg = document.querySelector("#editFormErrMsg")
     formErrMsg.textContent = message
     formErrMsg.classList.add("visible")
 
