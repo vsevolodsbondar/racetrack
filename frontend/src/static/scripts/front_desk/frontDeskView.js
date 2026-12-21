@@ -376,6 +376,13 @@ function createRaceEditForm(race, socket, onCancel) {
             return
         }
 
+        const invalidDriver = drivers.find(driver => driver.driverName.length < 2)
+
+        if (invalidDriver) {
+            showEditError(`Name ${invalidDriver.driverName} is invalid`)
+            return
+        }
+
         socket.emit("front_desk:race_edited", {
             raceNumber: race.raceNumber,
             drivers
