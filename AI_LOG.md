@@ -1,26 +1,9 @@
-## <number>. <short title>
-
-- **Asked:** what you asked AI to do.
-- **Kept:** what you used as it was.
-- **Changed or rejected:** what you changed or threw away, and why.
-
 ## <1>.<bug search>
 
 - **Asked:** Why I receive error during server start with .env config:"(node:2640) Warning: Accessing non-existent property 'PORT' of module exports inside circular dependency"
 - **Kept:** kept the change in import from "const config = require('./')" => "const config = require('./config')"
 - **Changed or rejected:** changed my code as it suggested.
 
-## <number>. <short title>
-
-- **Asked:** what you asked AI to do.
-- **Kept:** what you used as it was.
-- **Changed or rejected:** what you changed or threw away, and why.
-
-## <1>.<bug search>
-
-- **Asked:** Why I receive error during server start with .env config:"(node:2640) Warning: Accessing non-existent property 'PORT' of module exports inside circular dependency"
-- **Kept:** kept the change in import from "const config = require('./')" => "const config = require('./config')"
-- **Changed or rejected:** changed my code as it suggested.
 
 ## <2>.<socket explanation>
 
@@ -90,13 +73,13 @@ li.append(
 
 ## 3. AI addition: race simulator
 
-- **Asked:** the same task, but first I had to explain the project: paste `server.js`, the socket event names and payloads, race modes and `package.json`.
-- **Kept:** the same idea:
+- **Asked:** I had to explain the project: paste `server.js`, the socket event names and payloads, race modes and `package.json`.
+- **Kept:** idea:
   - separate `simulator/` folder with its own `npm start`.
   - the track is one SVG path, every car has a position from 0 to 1 along it.
   - when a car crosses the line the page sends `lap_line_tracker:line_crossed`.
 - **Changed or rejected:**
-  - created the folder and files by hand, copied each one from the chat, ran `npm install` and `npm start` myself.
+  - created the folder and files by hand, copied each one from the chat, ran `npm install` and `npm start`.
   - event names or payloads did not match where I had not pasted the code, so I sent the missing files and copied again.
   - checked myself that the base project was not changed.
 
