@@ -99,11 +99,7 @@ function createDriverRow(socket, driver, raceNumber) {
 
         const currentState = crossingStates.get(key)
 
-        if (
-            currentState?.status === "pending" ||
-            currentState?.status === "success" ||
-            currentState?.status === "finished"
-        ) {
+        if (currentState?.status === "pending" || currentState?.status === "success" || currentState?.status === "finished") {
             return
         }
 
@@ -121,11 +117,7 @@ function createDriverRow(socket, driver, raceNumber) {
 
         crossingStates.set(key, pendingState)
 
-        updateVisibleDriverRow(
-            raceNumber,
-            driver,
-            pendingState
-        )
+        updateVisibleDriverRow(raceNumber, driver, pendingState)
 
         socket.timeout(ACK_TIMEOUT_MS).emit(
             "lap_line_tracker:line_crossed",
@@ -160,11 +152,7 @@ function createDriverRow(socket, driver, raceNumber) {
 
                     crossingStates.set(key, finishedState)
 
-                    updateVisibleDriverRow(
-                        raceNumber,
-                        driver,
-                        finishedState
-                    )
+                    updateVisibleDriverRow(raceNumber, driver, finishedState)
 
                     return
                 }
@@ -173,11 +161,7 @@ function createDriverRow(socket, driver, raceNumber) {
 
                 crossingStates.set(key, successState)
 
-                updateVisibleDriverRow(
-                    raceNumber,
-                    driver,
-                    successState
-                )
+                updateVisibleDriverRow(raceNumber, driver, successState)
 
                 // Re-enable button after success feedback
                 setTimeout(() => {
@@ -185,11 +169,7 @@ function createDriverRow(socket, driver, raceNumber) {
 
                     crossingStates.delete(key)
 
-                    updateVisibleDriverRow(
-                        raceNumber,
-                        driver,
-                        null
-                    )
+                    updateVisibleDriverRow(raceNumber, driver, null)
                 }, SUCCESS_FEEDBACK_MS)
             }
         )
