@@ -86,7 +86,7 @@ All project should be reachable with endpoint excposure using Ngrok CLI. For tha
 3. Open the [Your Authtoken] (https://dashboard.ngrok.com/get-started/your-authtoken) page of the dashboard.
 4. Copy the token.
 5. In CLI ngrok config add-authtoken [your token]
-6. Expose the port with command: ngrok http 5173
+6. Expose the port with command: ngrok http 8080
 
 ## Project structure
 

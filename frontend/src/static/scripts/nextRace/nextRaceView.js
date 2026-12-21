@@ -13,7 +13,7 @@ export function createNextRaceView() {
     document.body.append(nextRaceDiv)
 }
 
-export function renderNextRace(nextRaceInfo) {
+export function renderNextRace(nextRaceInfo, activeRaceEnded) {
     const infoWindow = document.querySelector(".nextRaceDiv .carsAndDrivers")
     infoWindow.replaceChildren()
 
@@ -26,10 +26,13 @@ export function renderNextRace(nextRaceInfo) {
         return
     }
 
+    let optionalPart = ""
+    activeRaceEnded ? optionalPart = "Drivers, proceed to the paddock!" : ""
+
     title.append(
         `Race #${nextRaceInfo.raceNumber} is about to start!`,
         document.createElement("br"),
-        "Drivers, proceed to the paddock!"
+        optionalPart
     )
 
     const driverList = document.createElement("ul")

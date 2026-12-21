@@ -14,9 +14,12 @@ function getNextRaceInfo() {
     raceNumber: raceState.raceQueue[0].raceNumber,
     drivers: mapDrivers(raceState.raceQueue[0]),
   } : null
+
+  const activeRaceEnded = raceState.activeRace ? false : true
   
     return {
-        nextRaceInfo,
+      nextRaceInfo,
+      activeRaceEnded
     }
 }
 module.exports = {getNextRaceInfo}

@@ -24,7 +24,7 @@ async function enterNextRace() {
     })
 
     socket.on('next_race:updated', (data) => {
-        renderNextRace(data.nextRaceInfo)
+        renderNextRace(data.nextRaceInfo, data.activeRaceEnded)
     })
 }
 

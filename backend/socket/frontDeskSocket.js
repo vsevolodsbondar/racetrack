@@ -48,7 +48,7 @@ function initFrontDeskSocket(io, socket) {
   })
 
   socket.on('front_desk:racer_registration_pressed', async ({ carNumber, name }) => {
-    console.log(registerDriver(Number(carNumber), name))
+    registerDriver(Number(carNumber), name)
 
     await persistRaceState()
 
@@ -56,7 +56,7 @@ function initFrontDeskSocket(io, socket) {
   })
 
   socket.on('front_desk:racer_deletion_pressed', async ({ carNumber }) => {
-    console.log(deleteDriver(Number(carNumber)))
+    deleteDriver(Number(carNumber))
     
     await persistRaceState()
 
