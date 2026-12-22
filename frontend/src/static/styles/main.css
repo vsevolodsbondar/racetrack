@@ -48,7 +48,6 @@ button:active {
 input {
     width: 30%;
     padding: 12px;
-    margin: 5px;
     background: #151820;
     border: 1px solid var(--border);
     border-radius: 6px;
