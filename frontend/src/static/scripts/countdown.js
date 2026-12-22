@@ -20,13 +20,14 @@ socket.on('connect', () => {
 })
 
 socket.on('countdown:tick', (remain) => {
-    const ms = remain % 1000
+    // const ms = remain % 1000
     const totalSec = Math.floor(remain / 1000)
     const min = Math.floor(totalSec / 60)
     const sec = totalSec % 60
 
     countdownDiv.textContent =
         `${String(min).padStart(2, "0")}:` +
-        `${String(sec).padStart(2, "0")}:` +
-        `${String(ms).padStart(3, "0")}`
+        `${String(sec).padStart(2, "0")}`
+        // `${String(sec).padStart(2, "0")}:` +
+        // `${String(ms).padStart(3, "0")}`
 })

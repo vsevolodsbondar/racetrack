@@ -260,7 +260,7 @@ export function renderRaceQueue(raceQueue, socket) {
 
     if (!raceQueue || raceQueue.length === 0) {
         const emptyMessage = document.createElement("p")
-        emptyMessage.textContent = "No scheduled races yet."
+        emptyMessage.textContent = "No scheduled races yet"
         emptyMessage.classList.add("empty-message")
 
         raceList.append(emptyMessage)

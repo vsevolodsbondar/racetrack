@@ -91,12 +91,25 @@ function renderRunningRace(content, race, socket) {
 
     const timer = document.createElement("p")
     timer.id = "raceTimer"
+    timer.classList.add("countdown")
     timer.textContent = lastTimerText
 
-    const currentFlag = document.createElement("p")
-    currentFlag.textContent = `Current flag: ${race.raceFlag}`
+    const flagStatus = document.createElement("div")
+    flagStatus.classList.add("flagStatus")
 
-    content.append(title, timer, currentFlag)
+    const flagBlock = document.createElement("div")
+    flagBlock.classList.add("current-flag")
+
+    const flag = document.createElement("div")
+    flag.classList.add(
+        "flag_style",
+        flagsMap.get(race.raceFlag)
+    )
+
+    flagBlock.append(flag)
+    flagStatus.append(flagBlock)
+
+    content.append(title, timer, flagStatus)
 
     for (const { flag, label } of FLAG_BUTTONS) {
         const button = document.createElement("button")
@@ -162,3 +175,10 @@ export function showError(message) {
         errorMessage.textContent = ""
     }, 2000)
 }
+
+const flagsMap = new Map([
+    ["safe", "flag-safe"],
+    ["danger", "flag-danger"],
+    ["hazard", "flag-hazard"],
+    ["finish", "flag-finish"]
+])

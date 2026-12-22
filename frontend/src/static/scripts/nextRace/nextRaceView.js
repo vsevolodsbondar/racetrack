@@ -21,7 +21,7 @@ export function renderNextRace(nextRaceInfo, activeRaceEnded) {
     title.classList.add("next-race-title")
 
     if (!nextRaceInfo || nextRaceInfo.length === 0) {
-        title.textContent = "No scheduled races yet."
+        title.textContent = "No scheduled races yet"
         infoWindow.appendChild(title)
         return
     }

@@ -77,11 +77,6 @@
     transition: border-color 0.2s, background 0.2s;
 }
 
-.line-cross-driver:hover {
-    border-color: var(--accent);
-    background: var(--bg-hover);
-}
-
 /* =========================================
    DRIVER IDENTIFICATION
 ========================================= */

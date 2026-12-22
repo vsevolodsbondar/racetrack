@@ -195,11 +195,6 @@
     transition: background 0.2s, border-color 0.2s;
 }
 
-.current-race-drivers-list li:hover {
-    background: var(--bg-hover);
-    border-color: var(--accent);
-}
-
 .current-race-drivers-list .car-number {
     display: flex;
     align-items: center;

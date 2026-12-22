@@ -2,6 +2,11 @@ h1 {
     text-align: center;
 }
 
+h2 {
+    margin-top: 10px;
+    margin-bottom: 10px;
+}
+
 /* panel */
 #raceControlContent {
     box-sizing: border-box;
@@ -75,9 +80,13 @@ h1 {
     transition: background 0.2s, border-color 0.2s;
 }
 
-.next-race-drivers-list li:hover {
-    background: var(--bg-hover);
-    border-color: var(--accent);
+.countdown {
+    color: var(--accent);
+    font-size: 3vw;
+    font-family: monospace;
+    font-weight: 80;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 2px;
 }
 
 /* Car number */
@@ -196,7 +205,16 @@ h1 {
 }
 
 .flag-finish {
-    background: #343a40;
+    color: black;
+    background: white;
+}
+
+.flag-finish:hover {
+    color: white
+}
+
+.flag-hazard:hover {
+    color: white
 }
 
 @media (max-width: 600px) {
@@ -222,6 +240,10 @@ h1 {
     .next-race-drivers-list li {
         min-height: 56px;
     }
+
+    .countdown {
+        font-size: 38px;
+    }
 }
 
 @media (orientation: landscape) and (max-height: 500px) {
@@ -246,4 +268,29 @@ h1 {
     #raceControlContent > .flag-button {
         grid-column: auto;
     }
+}
+
+#raceControlContent {
+    position: relative;
+}
+
+.current-flag {
+    position: absolute;
+    top: 15px;
+    right: 20px;
+
+    padding: 8px 16px;
+    border-radius: 8px;
+
+    font-weight: 800;
+    font-size: 16px;
+    text-align: center;
+}
+
+.flag_style {
+    width: 90px;
+    height: 45px;
+
+    border: 1px solid var(--border);
+    border-radius: 5px;
 }
